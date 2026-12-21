@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="ca-ES-valencia">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Carmen" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Els jocs de Carmen 2</title>
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: -apple-system, "Helvetica Neue", "Comic Sans MS", Arial, sans-serif;
+        background: linear-gradient(180deg, #8fd8f7 0%, #bfeefb 45%, #e6f9e3 100%);
+        overflow: hidden;
+        -webkit-user-select: none; user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; background: none; border: 0; padding: 0; }
+      .scene { position: relative; height: 100%; display: flex; flex-direction: column; }
+      .cloud { position: absolute; background: #fff; border-radius: 999px; opacity: .92; pointer-events: none; animation: drift 46s linear infinite alternate; }
+      .cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+      .cloud.c1 { width: 150px; height: 44px; top: 26px; left: 6%; }
+      .cloud.c1::before { width: 64px; height: 64px; top: -32px; left: 22px; }
+      .cloud.c1::after { width: 46px; height: 46px; top: -20px; right: 20px; }
+      .cloud.c2 { width: 110px; height: 34px; top: 92px; right: 5%; animation-duration: 58s; }
+      .cloud.c2::before { width: 48px; height: 48px; top: -24px; left: 16px; }
+      .cloud.c2::after { width: 34px; height: 34px; top: -14px; right: 14px; }
+      @keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(34px); } }
+      .hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 24%; pointer-events: none; }
+      .screen { position: relative; z-index: 2; flex: 1; min-height: 0; display: none; flex-direction: column; }
+      .screen.on { display: flex; }
+      header { position: relative; z-index: 3; text-align: center; padding: 14px 84px 2px; min-height: 76px; }
+      h1 { margin: 0; font-size: 38px; font-size: clamp(24px, 4.8vw, 42px); font-weight: 800; color: #14532d; text-shadow: 0 2px 0 rgba(255,255,255,.75); line-height: 1.12; }
+      .round-btn {
+        position: absolute; top: 10px; z-index: 4; width: 62px; height: 62px; border-radius: 50%;
+        background: #fff; font-size: 30px; line-height: 62px; text-align: center;
+        box-shadow: 0 5px 0 rgba(20,83,45,.25), 0 10px 20px rgba(20,83,45,.18);
+      }
+      .round-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(20,83,45,.25); }
+      .back-btn { left: 12px; }
+      .again-btn { right: 12px; }
+      .info-btn { right: 12px; width: 48px; height: 48px; line-height: 48px; font-size: 24px; font-weight: 800; color: #14532d; border: 3px solid rgba(20,83,45,.35); background: rgba(255,255,255,.8); }
+      .name {
+        display: inline-block; background: #fff; color: #14532d;
+        font-size: 30px; font-size: clamp(20px, 4.2vw, 33px); font-weight: 800; line-height: 1.15;
+        padding: 3px 24px 6px; border-radius: 999px; box-shadow: 0 4px 0 rgba(20,83,45,.18);
+      }
+      .footer { position: relative; z-index: 2; text-align: center; padding: 8px 16px 16px; }
+      /* ---------- menú: tres jocs enormes ---------- */
+      .menu-grid { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px 20px 18px; max-width: 920px; width: 100%; margin: 0 auto; }
+      .menu-card { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 6px 0; }
+      .menu-visual {
+        position: relative; overflow: hidden; flex: none;
+        width: 24vh; height: 24vh; max-width: 40vw; max-height: 40vw;
+        width: min(40vw, 24vh, 250px); height: min(40vw, 24vh, 250px);
+        border-radius: 18%; border: 6px solid #fff; background: #fff7ed;
+        box-shadow: 0 12px 26px rgba(20,83,45,.22); animation: bob 3.4s ease-in-out infinite;
+      }
+      .menu-card:nth-child(2) .menu-visual { animation-delay: .7s; }
+      .menu-card:nth-child(3) .menu-visual { animation-delay: 1.3s; }
+      .menu-visual svg { width: 100%; height: 100%; display: block; }
+      .menu-visual .badge {
+        position: absolute; right: 8px; bottom: 8px; z-index: 2; background: #f97316; color: #fff;
+        font-weight: 800; font-size: 24px; font-size: clamp(17px, 3vw, 25px);
+        padding: 2px 16px 5px; border-radius: 999px; transform: rotate(-6deg); box-shadow: 0 4px 0 #c2410c;
+      }
+      .menu-door { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: repeating-linear-gradient(90deg, #f472b6 0 30px, #ec4899 30px 60px); }
+      .menu-door .star { position: absolute; top: 50%; left: 50%; font-size: 92px; line-height: 1; margin: -46px 0 0 -46px; text-shadow: 0 4px 0 rgba(0,0,0,.15); }
+      .menu-door .knob { position: absolute; top: 50%; right: 14px; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%; background: #fde047; border: 4px solid rgba(0,0,0,.18); }
+      .menu-label { margin-left: 22px; font-size: 44px; font-size: clamp(30px, 6vw, 52px); font-weight: 800; color: #14532d; text-shadow: 0 2px 0 rgba(255,255,255,.8); }
+      .menu-card:active .menu-visual { transform: scale(.94); }
+      @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+      /* ---------- fitxes ---------- */
+      .tile { position: relative; display: block; text-align: center; }
+      .disc {
+        position: relative; display: block; margin: 0 auto;
+        box-shadow: inset 0 -10px 0 rgba(0,0,0,.07), 0 10px 22px rgba(20,83,45,.16);
+      }
+      .disc.round { border-radius: 50%; }
+      .disc.toy { border-radius: 18%; border: 6px solid #fff; overflow: hidden; }
+      .disc svg { width: 100%; height: 100%; display: block; overflow: hidden; }
+      .disc.round svg { width: 94%; height: 94%; margin: 3% auto 0; overflow: visible; }
+      .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.6s infinite; }
+      @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+      .bubble {
+        position: absolute; top: -14px; left: 50%; z-index: 5;
+        transform: translate(-50%, 6px) scale(.4) rotate(-4deg);
+        background: #fff; color: #b45309; white-space: nowrap;
+        font-size: 36px; font-size: clamp(24px, 5.2vw, 42px); font-weight: 800; line-height: 1.1;
+        padding: 4px 22px 8px; border-radius: 999px; box-shadow: 0 6px 0 rgba(180,83,9,.25);
+        opacity: 0; pointer-events: none;
+        transition: opacity .16s ease, transform .22s cubic-bezier(.28,1.7,.4,1);
+      }
+      .bubble.show { opacity: 1; transform: translate(-50%, -8px) scale(1) rotate(-4deg); }
+      .spark { position: absolute; left: 50%; top: 42%; z-index: 6; pointer-events: none; font-size: 28px; line-height: 1; opacity: 0; margin: -14px 0 0 -14px; transition: transform .9s ease-out, opacity .9s ease-out; }
+      .tile.celebrate .disc { animation: celebrate 1.25s cubic-bezier(.28,1.6,.4,1) both; }
+      @keyframes celebrate {
+        0% { transform: scale(1) rotate(0); }
+        18% { transform: scale(1.16,.88) translateY(8px) rotate(-3deg); }
+        38% { transform: scale(.94,1.18) translateY(-30px) rotate(3deg); }
+        55% { transform: scale(1.12,.92) translateY(4px) rotate(-4deg); }
+        72% { transform: scale(.97,1.12) translateY(-18px) rotate(3deg); }
+        88% { transform: scale(1.05,.97) rotate(-1.5deg); }
+        100% { transform: scale(1) rotate(0); }
+      }
+      .tile.soft .disc { animation: softwig .55s ease-in-out both; }
+      @keyframes softwig { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 55% { transform: rotate(3deg); } 80% { transform: rotate(-1.5deg); } }
+      .tile.dim { opacity: .55; }
+      .tile.hint-glow .disc { box-shadow: 0 0 0 8px #facc15, 0 0 34px 10px rgba(250,204,21,.75); animation: hintpulse .8s ease-in-out infinite; }
+      @keyframes hintpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+      @keyframes popin { from { transform: scale(.72); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+      .pop { animation: popin .38s cubic-bezier(.28,1.6,.4,1) both; }
+      /* ---------- Cucú: una porta gegant ---------- */
+      .cucu-stage { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 2px 10px 0; }
+      .door-tile { position: relative; display: block; text-align: center; }
+      .door-scene {
+        position: relative; display: block; margin: 0 auto;
+        width: 94vw; height: 94vw; max-width: 68vh; max-height: 68vh;
+        width: min(94vw, 68vh, 680px); height: min(94vw, 68vh, 680px);
+        -webkit-perspective: 900px; perspective: 900px;
+      }
+      .door-photo {
+        position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+        border-radius: 7%; border: 8px solid #fff; overflow: hidden; background: #fff7ed;
+        box-shadow: 0 14px 30px rgba(20,83,45,.22);
+        transition: transform .5s cubic-bezier(.28,1.6,.4,1);
+      }
+      .door-photo svg { width: 100%; height: 100%; display: block; }
+      .door-panel {
+        position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2;
+        border-radius: 7%; border: 8px solid #fff;
+        box-shadow: 0 16px 34px rgba(20,83,45,.28), inset 0 -14px 0 rgba(0,0,0,.12);
+        -webkit-transform-origin: left center; transform-origin: left center;
+        transition: transform .65s cubic-bezier(.3,1.3,.4,1);
+        background: repeating-linear-gradient(90deg, #f472b6 0 44px, #ec4899 44px 88px);
+      }
+      .door-panel .star { position: absolute; top: 50%; left: 50%; font-size: 170px; font-size: clamp(110px, 24vw, 190px); line-height: 1; margin: -85px 0 0 -85px; text-shadow: 0 5px 0 rgba(0,0,0,.15); animation: bob 2.6s ease-in-out infinite; }
+      .door-panel .knob { position: absolute; top: 50%; right: 20px; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%; background: #fde047; border: 5px solid rgba(0,0,0,.18); }
+      .door-tile.open .door-panel { -webkit-transform: rotateY(-112deg); transform: rotateY(-112deg); }
+      .door-tile.open .door-photo { transform: scale(1.025); }
+      .cucu-name { font-size: 40px; font-size: clamp(28px, 5.6vw, 46px); padding: 4px 34px 8px; }
+      /* ---------- Què és? ---------- */
+      .quees-stage { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px 16px 0; }
+      .quees-disc {
+        width: 88vw; height: 88vw; max-width: 58vh; max-height: 58vh;
+        width: min(88vw, 58vh, 580px); height: min(88vw, 58vh, 580px);
+      }
+      .quees-name { font-size: 42px; font-size: clamp(30px, 6vw, 48px); padding: 4px 36px 8px; margin-top: 10px; }
+      .hint-pill { background: #7c3aed; color: #fff; box-shadow: 0 4px 0 rgba(76,29,149,.45); }
+      .next-btn {
+        position: absolute; right: 14px; bottom: 86px; z-index: 4; width: 84px; height: 84px; border-radius: 50%;
+        background: #f97316; color: #fff; font-size: 42px; line-height: 84px; text-align: center;
+        box-shadow: 0 7px 0 #c2410c, 0 14px 24px rgba(194,65,12,.35);
+      }
+      .next-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #c2410c; }
+      /* ---------- On està? ---------- */
+      .on-prompt { position: relative; z-index: 2; text-align: center; padding: 0 16px 4px; }
+      .on-prompt .name { font-size: 36px; font-size: clamp(24px, 5vw, 40px); padding: 5px 30px 8px; background: #14532d; color: #fff; }
+      .on-grid {
+        position: relative; z-index: 2; flex: 1; min-height: 0;
+        display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+        grid-gap: 8px; padding: 6px 16px 16px; max-width: 980px; width: 100%; margin: 0 auto;
+      }
+      .on-grid .tile { align-self: center; }
+      .on-disc {
+        width: 40vw; height: 40vw; max-width: 31vh; max-height: 31vh;
+        width: min(40vw, 31vh, 320px); height: min(40vw, 31vh, 320px);
+      }
+      .on-grid .name { margin-top: 7px; font-size: 24px; font-size: clamp(17px, 3.4vw, 27px); padding: 2px 18px 4px; }
+      /* ---------- inici i panell ---------- */
+      .start-gate { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #8fd8f7 0%, #bfeefb 45%, #e6f9e3 100%); padding: 20px; text-align: center; }
+      .start-gate.hide { display: none; }
+      .start-btn { display: inline-block; background: #f97316; color: #fff; font-size: 48px; font-size: clamp(36px, 7vw, 56px); font-weight: 800; padding: 22px 60px 28px; border-radius: 999px; min-height: 100px; box-shadow: 0 9px 0 #c2410c, 0 18px 34px rgba(194,65,12,.4); }
+      .start-btn:active { transform: translateY(6px); box-shadow: 0 3px 0 #c2410c; }
+      .start-hint { margin: 22px 0 0; background: #fff; color: #14532d; font-weight: 800; font-size: 21px; font-size: clamp(17px, 3.4vw, 23px); padding: 6px 24px 9px; border-radius: 999px; box-shadow: 0 4px 0 rgba(20,83,45,.18); }
+      .overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; background: rgba(12,45,28,.55); display: none; align-items: center; justify-content: center; padding: 18px; }
+      .overlay.on { display: flex; }
+      .panel { background: #fffdf5; border-radius: 28px; max-width: 560px; width: 100%; max-height: 92%; overflow: auto; -webkit-overflow-scrolling: touch; padding: 26px 28px 24px; color: #1f2937; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+      .panel h2 { margin: 0 0 6px; font-size: 28px; color: #14532d; }
+      .panel p, .panel li { font-size: 17px; line-height: 1.45; }
+      .panel ul { margin: 8px 0; padding-left: 22px; }
+      .panel li { margin-bottom: 8px; }
+      .toggles { display: flex; margin: 16px 0 4px; }
+      .toggles button { flex: 1; min-height: 56px; border-radius: 16px; border: 3px solid #d1d5db; background: #fff; font-size: 19px; font-weight: 700; color: #6b7280; }
+      .toggles button + button { margin-left: 12px; }
+      .toggles button.on { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+      .close { display: block; text-align: center; line-height: 60px; width: 100%; margin-top: 18px; min-height: 60px; border-radius: 16px; background: #16a34a; color: #fff; font-size: 22px; font-weight: 800; box-shadow: 0 5px 0 #15803d; }
+      .panel .credits { font-size: 12.5px; line-height: 1.4; color: #6b7280; margin: 14px 0 0; }
+      button:focus { outline: 4px solid rgba(20,83,45,.55); outline-offset: 3px; }
+      @media (max-width: 600px) {
+        header { padding: 16px 76px 2px; min-height: 68px; }
+        .round-btn { width: 54px; height: 54px; line-height: 54px; font-size: 26px; }
+        .menu-label { margin-left: 14px; }
+        .next-btn { width: 72px; height: 72px; line-height: 72px; font-size: 36px; bottom: 78px; }
+      }
+      @media (orientation: landscape) and (max-height: 600px) {
+        header { min-height: 58px; padding-top: 8px; }
+        h1 { font-size: 26px; }
+        .round-btn { width: 50px; height: 50px; line-height: 50px; font-size: 24px; }
+        .footer { padding-bottom: 8px; }
+        .door-scene { width: 62vh; height: 62vh; width: min(94vw, 62vh, 680px); height: min(94vw, 62vh, 680px); }
+        .quees-disc { width: 52vh; height: 52vh; width: min(88vw, 52vh, 580px); height: min(88vw, 52vh, 580px); }
+        .on-disc { width: 27vh; height: 27vh; width: min(40vw, 27vh, 320px); height: min(40vw, 27vh, 320px); }
+        .menu-visual { width: 20vh; height: 20vh; width: min(40vw, 20vh, 250px); height: min(40vw, 20vh, 250px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cloud, .eyes, .menu-visual, .door-panel .star { animation: none; }
+      }
+      .idle-bob { transform-box: fill-box; transform-origin: 50% 96%; animation: idleBob 2.2s ease-in-out infinite; }
+      .idle-roll { transform-box: fill-box; transform-origin: 50% 96%; animation: idleRoll 3s ease-in-out infinite; }
+      .idle-breathe { transform-box: fill-box; transform-origin: 50% 96%; animation: idleBreathe 3s ease-in-out infinite; }
+      .idle-sticks { transform-box: fill-box; transform-origin: 50% 96%; animation: idleBob 1.8s ease-in-out infinite; }
+      .gear-idle { transform-box: fill-box; transform-origin: 50% 50%; animation: gearIdle 7s linear infinite; }
+      .gear-idle-rev { transform-box: fill-box; transform-origin: 50% 50%; animation: gearIdleRev 7s linear infinite; }
+      @keyframes idleRock { 0%,100% { transform: rotate(-2.4deg); } 50% { transform: rotate(2.4deg); } }
+      @keyframes idleSway { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-3px); } }
+      @keyframes idleBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+      @keyframes idleRoll { 0%,100% { transform: translateX(-5px) rotate(-1deg); } 50% { transform: translateX(5px) rotate(1deg); } }
+      @keyframes idleBreathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.025,.975); } }
+      @keyframes gearIdle { to { transform: rotate(360deg); } }
+      @keyframes gearIdleRev { to { transform: rotate(-360deg); } }
+
+      .act-horse { transform-box: fill-box; transform-origin: 82% 94%; }
+      .tile.tapped .act-horse { animation: rear 1.5s ease-in-out 0s both; }
+      .horse-leg { transform-box: fill-box; transform-origin: 50% 6%; }
+      .tile.tapped .horse-leg { animation: legkick 1.5s ease-in-out 0s both; }
+      .horse-head { transform-box: fill-box; transform-origin: 82% 82%; }
+      .tile.tapped .horse-head { animation: headtoss 1.5s ease-in-out 0s both; }
+      .act-dance { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .act-dance { animation: dance 1.6s ease-in-out 0s both; }
+      .minnie-arm-r { transform-box: fill-box; transform-origin: 6% 96%; }
+      .tile.tapped .minnie-arm-r { animation: wavearm 1.6s ease-in-out 0s both; }
+      .minnie-arm-l { transform-box: fill-box; transform-origin: 94% 8%; }
+      .tile.tapped .minnie-arm-l { animation: wavearml 1.6s ease-in-out 0s both; }
+      .minnie-head { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .minnie-head { animation: headtilt 1.6s ease-in-out 0s both; }
+      .minnie-bow { transform-box: fill-box; transform-origin: 50% 80%; }
+      .tile.tapped .minnie-bow { animation: bowwiggle 1.6s ease-in-out 0s both; }
+      .stick-l { transform-box: fill-box; transform-origin: 8% 6%; }
+      .tile.tapped .stick-l { animation: stickhit 1.45s ease-in-out 0s both; }
+      .stick-r { transform-box: fill-box; transform-origin: 92% 6%; }
+      .tile.tapped .stick-r { animation: stickhit 1.45s ease-in-out .09s both; }
+      .act-drum { transform-box: fill-box; transform-origin: 50% 92%; }
+      .tile.tapped .act-drum { animation: drumshake 1.45s ease-in-out 0s both; }
+      .drum-skin { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .drum-skin { animation: skinpulse 1.45s ease-in-out 0s both; }
+      .drum-ring { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .drum-ring { animation: ringout 1.45s ease-out 0s both; }
+      .note-a { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .note-a { animation: noteup 1.5s ease-out 0s both; }
+      .note-b { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .note-b { animation: noteup 1.5s ease-out .18s both; }
+      .note-c { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .note-c { animation: noteup 1.5s ease-out .36s both; }
+      .float-a { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .float-a { animation: floatup 1.5s ease-out 0s both; }
+      .float-b { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .float-b { animation: floatup 1.5s ease-out .16s both; }
+      .act-drive { transform-box: fill-box; transform-origin: 50% 92%; }
+      .tile.tapped .act-drive { animation: drivego 1.45s ease-in-out 0s both; }
+      .wheel-spin { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .wheel-spin { animation: wheelspin 1.45s ease-in-out 0s both; }
+      .puff-a { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .puff-a { animation: puffout 1.3s ease-out 0s both; }
+      .puff-b { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .puff-b { animation: puffout 1.3s ease-out .22s both; }
+      .puff-c { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .puff-c { animation: puffout 1.3s ease-out .44s both; }
+      .mirror-wiggle { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .mirror-wiggle { animation: mirrorwig 1.45s ease-in-out 0s both; }
+      .act-hop { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .act-hop { animation: hop 1.3s ease-in-out 0s both; }
+      .paca-head { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .paca-head { animation: pacahead 1.3s ease-in-out 0s both; }
+      .handle-wiggle { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .handle-wiggle { animation: mirrorwig 1.45s ease-in-out 0s both; }
+      .bell-ring { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .bell-ring { animation: bellring 1.3s ease-in-out 0s both; }
+      .blk-1 { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .blk-1 { animation: blockjump .85s ease-in-out 0s both; }
+      .blk-2 { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .blk-2 { animation: blockjump .85s ease-in-out .1s both; }
+      .blk-3 { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .blk-3 { animation: blockjump .85s ease-in-out .2s both; }
+      .blk-4 { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .blk-4 { animation: blocktop .95s ease-in-out .3s both; }
+      .blk-side-l { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .blk-side-l { animation: blockjump .85s ease-in-out .14s both; }
+      .blk-side-r { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .blk-side-r { animation: blockjump .85s ease-in-out .22s both; }
+      .act-squash { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .act-squash { animation: squashbig 1.4s ease-in-out 0s both; }
+      .unicorn-pop { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .unicorn-pop { animation: unicornpop 1.4s ease-in-out 0s both; }
+      .act-roll { transform-box: fill-box; transform-origin: 50% 94%; }
+      .tile.tapped .act-roll { animation: rollgo 1.5s ease-in-out 0s both; }
+      .gear-act { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .gear-act { animation: gearspin 1.5s ease-in-out 0s both; }
+      .gear-act-rev { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .gear-act-rev { animation: gearspinrev 1.5s ease-in-out 0s both; }
+      .dog-wiggle { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .dog-wiggle { animation: dogwig 1.5s ease-in-out 0s both; }
+      .beads-slide { transform-box: fill-box; transform-origin: 50% 50%; }
+      .tile.tapped .beads-slide { animation: beadslide 1.5s ease-in-out 0s both; }
+      .tile.tapped .disc.act-wiggle { animation: wiggle .95s ease-in-out 2 both; transform-origin: 50% 88%; }
+      .tile.tapped .disc.act-arch { animation: arch .95s ease-in-out 2 both; transform-origin: 50% 88%; }
+      .tile.tapped .disc.act-sway { animation: sway 1s ease-in-out 2 both; transform-origin: 50% 88%; }
+      .tile.tapped .disc.act-waddle { animation: waddle 1s ease-in-out 2 both; transform-origin: 50% 88%; }
+      .tile.tapped .disc.act-bigjump { animation: bigjump 1.05s ease-in-out 2 both; transform-origin: 50% 88%; }
+      .tile.tapped .disc.act-roar { animation: roar 1s ease-in-out 2 both; transform-origin: 50% 88%; }
+      .tile.tapped .disc.act-swing { animation: swing 1.05s ease-in-out 2 both; transform-origin: 50% 88%; }
+      .tile.tapped .disc.act-splash { animation: splash 1.05s ease-in-out 2 both; transform-origin: 50% 88%; }
+      @keyframes rear { 0%{transform:rotate(0)}16%{transform:rotate(3.5deg) translateY(3px)}40%{transform:rotate(19deg) translate(-5px,-11px)}56%{transform:rotate(16.5deg) translate(-3px,-9px)}72%{transform:rotate(18deg) translate(-4px,-10px)}88%{transform:rotate(5deg)}100%{transform:rotate(0)} }
+      @keyframes reara { 0%{transform:rotate(0)}16%{transform:rotate(3.5deg) translateY(3px)}40%{transform:rotate(19deg) translate(-5px,-11px)}56%{transform:rotate(16.5deg) translate(-3px,-9px)}72%{transform:rotate(18deg) translate(-4px,-10px)}88%{transform:rotate(5deg)}100%{transform:rotate(0)} }
+      @keyframes rearb { 0%{transform:rotate(0)}16%{transform:rotate(3.5deg) translateY(3px)}40%{transform:rotate(19deg) translate(-5px,-11px)}56%{transform:rotate(16.5deg) translate(-3px,-9px)}72%{transform:rotate(18deg) translate(-4px,-10px)}88%{transform:rotate(5deg)}100%{transform:rotate(0)} }
+      @keyframes legkick { 0%,100%{transform:rotate(0)}30%{transform:rotate(-46deg)}48%{transform:rotate(-24deg)}64%{transform:rotate(-50deg)}82%{transform:rotate(-18deg)} }
+      @keyframes legkicka { 0%,100%{transform:rotate(0)}30%{transform:rotate(-46deg)}48%{transform:rotate(-24deg)}64%{transform:rotate(-50deg)}82%{transform:rotate(-18deg)} }
+      @keyframes legkickb { 0%,100%{transform:rotate(0)}30%{transform:rotate(-46deg)}48%{transform:rotate(-24deg)}64%{transform:rotate(-50deg)}82%{transform:rotate(-18deg)} }
+      @keyframes headtoss { 0%,100%{transform:rotate(0)}34%{transform:rotate(-13deg) translateY(-3px)}58%{transform:rotate(-8deg)}76%{transform:rotate(-12deg)} }
+      @keyframes headtossa { 0%,100%{transform:rotate(0)}34%{transform:rotate(-13deg) translateY(-3px)}58%{transform:rotate(-8deg)}76%{transform:rotate(-12deg)} }
+      @keyframes headtossb { 0%,100%{transform:rotate(0)}34%{transform:rotate(-13deg) translateY(-3px)}58%{transform:rotate(-8deg)}76%{transform:rotate(-12deg)} }
+      @keyframes dance { 0%,100%{transform:rotate(0) translateY(0)}14%{transform:rotate(-7deg) translateY(-9px)}28%{transform:rotate(0) translateY(0)}42%{transform:rotate(7deg) translateY(-9px)}56%{transform:rotate(0) translateY(0)}70%{transform:rotate(-7deg) translateY(-9px)}84%{transform:rotate(5deg) translateY(-6px)} }
+      @keyframes dancea { 0%,100%{transform:rotate(0) translateY(0)}14%{transform:rotate(-7deg) translateY(-9px)}28%{transform:rotate(0) translateY(0)}42%{transform:rotate(7deg) translateY(-9px)}56%{transform:rotate(0) translateY(0)}70%{transform:rotate(-7deg) translateY(-9px)}84%{transform:rotate(5deg) translateY(-6px)} }
+      @keyframes danceb { 0%,100%{transform:rotate(0) translateY(0)}14%{transform:rotate(-7deg) translateY(-9px)}28%{transform:rotate(0) translateY(0)}42%{transform:rotate(7deg) translateY(-9px)}56%{transform:rotate(0) translateY(0)}70%{transform:rotate(-7deg) translateY(-9px)}84%{transform:rotate(5deg) translateY(-6px)} }
+      @keyframes wavearm { 0%,100%{transform:rotate(0)}16%{transform:rotate(-26deg)}34%{transform:rotate(14deg)}52%{transform:rotate(-26deg)}70%{transform:rotate(14deg)}86%{transform:rotate(-14deg)} }
+      @keyframes wavearma { 0%,100%{transform:rotate(0)}16%{transform:rotate(-26deg)}34%{transform:rotate(14deg)}52%{transform:rotate(-26deg)}70%{transform:rotate(14deg)}86%{transform:rotate(-14deg)} }
+      @keyframes wavearmb { 0%,100%{transform:rotate(0)}16%{transform:rotate(-26deg)}34%{transform:rotate(14deg)}52%{transform:rotate(-26deg)}70%{transform:rotate(14deg)}86%{transform:rotate(-14deg)} }
+      @keyframes wavearml { 0%,100%{transform:rotate(0)}20%{transform:rotate(38deg)}42%{transform:rotate(16deg)}64%{transform:rotate(40deg)}84%{transform:rotate(18deg)} }
+      @keyframes wavearmla { 0%,100%{transform:rotate(0)}20%{transform:rotate(38deg)}42%{transform:rotate(16deg)}64%{transform:rotate(40deg)}84%{transform:rotate(18deg)} }
+      @keyframes wavearmlb { 0%,100%{transform:rotate(0)}20%{transform:rotate(38deg)}42%{transform:rotate(16deg)}64%{transform:rotate(40deg)}84%{transform:rotate(18deg)} }
+      @keyframes headtilt { 0%,100%{transform:rotate(0)}24%{transform:rotate(-8deg)}52%{transform:rotate(8deg)}78%{transform:rotate(-5deg)} }
+      @keyframes headtilta { 0%,100%{transform:rotate(0)}24%{transform:rotate(-8deg)}52%{transform:rotate(8deg)}78%{transform:rotate(-5deg)} }
+      @keyframes headtiltb { 0%,100%{transform:rotate(0)}24%{transform:rotate(-8deg)}52%{transform:rotate(8deg)}78%{transform:rotate(-5deg)} }
+      @keyframes bowwiggle { 0%,100%{transform:rotate(0) scale(1)}22%{transform:rotate(-9deg) scale(1.08)}48%{transform:rotate(9deg) scale(1.08)}74%{transform:rotate(-6deg) scale(1.05)} }
+      @keyframes bowwigglea { 0%,100%{transform:rotate(0) scale(1)}22%{transform:rotate(-9deg) scale(1.08)}48%{transform:rotate(9deg) scale(1.08)}74%{transform:rotate(-6deg) scale(1.05)} }
+      @keyframes bowwiggleb { 0%,100%{transform:rotate(0) scale(1)}22%{transform:rotate(-9deg) scale(1.08)}48%{transform:rotate(9deg) scale(1.08)}74%{transform:rotate(-6deg) scale(1.05)} }
+      @keyframes stickhit { 0%,100%{transform:rotate(0)}8%{transform:rotate(24deg)}16%{transform:rotate(-6deg)}24%{transform:rotate(24deg)}32%{transform:rotate(-6deg)}40%{transform:rotate(26deg)}48%{transform:rotate(-7deg)}56%{transform:rotate(28deg)}64%{transform:rotate(-8deg)}72%{transform:rotate(30deg)}82%{transform:rotate(-4deg)}92%{transform:rotate(12deg)} }
+      @keyframes stickhita { 0%,100%{transform:rotate(0)}8%{transform:rotate(24deg)}16%{transform:rotate(-6deg)}24%{transform:rotate(24deg)}32%{transform:rotate(-6deg)}40%{transform:rotate(26deg)}48%{transform:rotate(-7deg)}56%{transform:rotate(28deg)}64%{transform:rotate(-8deg)}72%{transform:rotate(30deg)}82%{transform:rotate(-4deg)}92%{transform:rotate(12deg)} }
+      @keyframes stickhitb { 0%,100%{transform:rotate(0)}8%{transform:rotate(24deg)}16%{transform:rotate(-6deg)}24%{transform:rotate(24deg)}32%{transform:rotate(-6deg)}40%{transform:rotate(26deg)}48%{transform:rotate(-7deg)}56%{transform:rotate(28deg)}64%{transform:rotate(-8deg)}72%{transform:rotate(30deg)}82%{transform:rotate(-4deg)}92%{transform:rotate(12deg)} }
+      @keyframes drumshake { 0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(2px) scale(1.03,.97)}20%{transform:translateY(0) scale(.99,1.02)}30%{transform:translateY(2px) scale(1.03,.97)}40%{transform:translateY(0) scale(.99,1.02)}50%{transform:translateY(2px) scale(1.04,.96)}60%{transform:translateY(0) scale(.98,1.03)}72%{transform:translateY(3px) scale(1.05,.95)}84%{transform:translateY(-3px) scale(.97,1.04)} }
+      @keyframes drumshakea { 0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(2px) scale(1.03,.97)}20%{transform:translateY(0) scale(.99,1.02)}30%{transform:translateY(2px) scale(1.03,.97)}40%{transform:translateY(0) scale(.99,1.02)}50%{transform:translateY(2px) scale(1.04,.96)}60%{transform:translateY(0) scale(.98,1.03)}72%{transform:translateY(3px) scale(1.05,.95)}84%{transform:translateY(-3px) scale(.97,1.04)} }
+      @keyframes drumshakeb { 0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(2px) scale(1.03,.97)}20%{transform:translateY(0) scale(.99,1.02)}30%{transform:translateY(2px) scale(1.03,.97)}40%{transform:translateY(0) scale(.99,1.02)}50%{transform:translateY(2px) scale(1.04,.96)}60%{transform:translateY(0) scale(.98,1.03)}72%{transform:translateY(3px) scale(1.05,.95)}84%{transform:translateY(-3px) scale(.97,1.04)} }
+      @keyframes skinpulse { 0%,100%{transform:scale(1)}12%{transform:scale(.82)}24%{transform:scale(1.06)}36%{transform:scale(.84)}48%{transform:scale(1.07)}60%{transform:scale(.85)}74%{transform:scale(1.1)}88%{transform:scale(.94)} }
+      @keyframes skinpulsea { 0%,100%{transform:scale(1)}12%{transform:scale(.82)}24%{transform:scale(1.06)}36%{transform:scale(.84)}48%{transform:scale(1.07)}60%{transform:scale(.85)}74%{transform:scale(1.1)}88%{transform:scale(.94)} }
+      @keyframes skinpulseb { 0%,100%{transform:scale(1)}12%{transform:scale(.82)}24%{transform:scale(1.06)}36%{transform:scale(.84)}48%{transform:scale(1.07)}60%{transform:scale(.85)}74%{transform:scale(1.1)}88%{transform:scale(.94)} }
+      @keyframes ringout { 0%{opacity:0;transform:scale(.5)}18%{opacity:.9}55%{opacity:.55;transform:scale(1.5)}80%{opacity:.8;transform:scale(.8)}100%{opacity:0;transform:scale(1.9)} }
+      @keyframes ringouta { 0%{opacity:0;transform:scale(.5)}18%{opacity:.9}55%{opacity:.55;transform:scale(1.5)}80%{opacity:.8;transform:scale(.8)}100%{opacity:0;transform:scale(1.9)} }
+      @keyframes ringoutb { 0%{opacity:0;transform:scale(.5)}18%{opacity:.9}55%{opacity:.55;transform:scale(1.5)}80%{opacity:.8;transform:scale(.8)}100%{opacity:0;transform:scale(1.9)} }
+      @keyframes noteup { 0%{opacity:0;transform:translateY(14px) rotate(-8deg) scale(.6)}22%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(-30px) rotate(10deg) scale(1.15)} }
+      @keyframes noteupa { 0%{opacity:0;transform:translateY(14px) rotate(-8deg) scale(.6)}22%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(-30px) rotate(10deg) scale(1.15)} }
+      @keyframes noteupb { 0%{opacity:0;transform:translateY(14px) rotate(-8deg) scale(.6)}22%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(-30px) rotate(10deg) scale(1.15)} }
+      @keyframes floatup { 0%{opacity:0;transform:translateY(10px) scale(.5)}25%{opacity:1;transform:translateY(-4px) scale(1.1)}55%{opacity:1;transform:translateY(-12px) scale(1)}100%{opacity:0;transform:translateY(-26px) scale(1.05)} }
+      @keyframes floatupa { 0%{opacity:0;transform:translateY(10px) scale(.5)}25%{opacity:1;transform:translateY(-4px) scale(1.1)}55%{opacity:1;transform:translateY(-12px) scale(1)}100%{opacity:0;transform:translateY(-26px) scale(1.05)} }
+      @keyframes floatupb { 0%{opacity:0;transform:translateY(10px) scale(.5)}25%{opacity:1;transform:translateY(-4px) scale(1.1)}55%{opacity:1;transform:translateY(-12px) scale(1)}100%{opacity:0;transform:translateY(-26px) scale(1.05)} }
+      @keyframes drivego { 0%,100%{transform:translateX(0) rotate(0)}22%{transform:translateX(20px) rotate(1.6deg)}46%{transform:translateX(24px) translateY(-3px) rotate(-1deg)}68%{transform:translateX(-13px) rotate(-1.6deg)}86%{transform:translateX(7px) rotate(1deg)} }
+      @keyframes drivegoa { 0%,100%{transform:translateX(0) rotate(0)}22%{transform:translateX(20px) rotate(1.6deg)}46%{transform:translateX(24px) translateY(-3px) rotate(-1deg)}68%{transform:translateX(-13px) rotate(-1.6deg)}86%{transform:translateX(7px) rotate(1deg)} }
+      @keyframes drivegob { 0%,100%{transform:translateX(0) rotate(0)}22%{transform:translateX(20px) rotate(1.6deg)}46%{transform:translateX(24px) translateY(-3px) rotate(-1deg)}68%{transform:translateX(-13px) rotate(-1.6deg)}86%{transform:translateX(7px) rotate(1deg)} }
+      @keyframes wheelspin { 0%{transform:rotate(0)}100%{transform:rotate(720deg)} }
+      @keyframes wheelspina { 0%{transform:rotate(0)}100%{transform:rotate(720deg)} }
+      @keyframes wheelspinb { 0%{transform:rotate(0)}100%{transform:rotate(720deg)} }
+      @keyframes puffout { 0%{opacity:0;transform:translate(0,0) scale(.5)}30%{opacity:.95}100%{opacity:0;transform:translate(16px,-20px) scale(1.5)} }
+      @keyframes puffouta { 0%{opacity:0;transform:translate(0,0) scale(.5)}30%{opacity:.95}100%{opacity:0;transform:translate(16px,-20px) scale(1.5)} }
+      @keyframes puffoutb { 0%{opacity:0;transform:translate(0,0) scale(.5)}30%{opacity:.95}100%{opacity:0;transform:translate(16px,-20px) scale(1.5)} }
+      @keyframes mirrorwig { 0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}55%{transform:rotate(7deg)}80%{transform:rotate(-4deg)} }
+      @keyframes mirrorwiga { 0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}55%{transform:rotate(7deg)}80%{transform:rotate(-4deg)} }
+      @keyframes mirrorwigb { 0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}55%{transform:rotate(7deg)}80%{transform:rotate(-4deg)} }
+      @keyframes hop { 0%,100%{transform:translateY(0) scale(1,1) rotate(0)}16%{transform:translateY(4px) scale(1.06,.92)}38%{transform:translateY(-24px) scale(.96,1.06) rotate(-3deg)}56%{transform:translateY(0) scale(1.07,.92)}74%{transform:translateY(-13px) scale(.98,1.04) rotate(3deg)}88%{transform:translateY(0) scale(1.04,.96)} }
+      @keyframes hopa { 0%,100%{transform:translateY(0) scale(1,1) rotate(0)}16%{transform:translateY(4px) scale(1.06,.92)}38%{transform:translateY(-24px) scale(.96,1.06) rotate(-3deg)}56%{transform:translateY(0) scale(1.07,.92)}74%{transform:translateY(-13px) scale(.98,1.04) rotate(3deg)}88%{transform:translateY(0) scale(1.04,.96)} }
+      @keyframes hopb { 0%,100%{transform:translateY(0) scale(1,1) rotate(0)}16%{transform:translateY(4px) scale(1.06,.92)}38%{transform:translateY(-24px) scale(.96,1.06) rotate(-3deg)}56%{transform:translateY(0) scale(1.07,.92)}74%{transform:translateY(-13px) scale(.98,1.04) rotate(3deg)}88%{transform:translateY(0) scale(1.04,.96)} }
+      @keyframes pacahead { 0%,100%{transform:rotate(0)}26%{transform:rotate(-11deg)}54%{transform:rotate(11deg)}80%{transform:rotate(-6deg)} }
+      @keyframes pacaheada { 0%,100%{transform:rotate(0)}26%{transform:rotate(-11deg)}54%{transform:rotate(11deg)}80%{transform:rotate(-6deg)} }
+      @keyframes pacaheadb { 0%,100%{transform:rotate(0)}26%{transform:rotate(-11deg)}54%{transform:rotate(11deg)}80%{transform:rotate(-6deg)} }
+      @keyframes bellring { 0%,100%{opacity:0;transform:scale(.8)}18%{opacity:1;transform:scale(1.08)}36%{opacity:.25;transform:scale(.94)}54%{opacity:1;transform:scale(1.1)}72%{opacity:.3;transform:scale(.96)}88%{opacity:.9;transform:scale(1.05)} }
+      @keyframes bellringa { 0%,100%{opacity:0;transform:scale(.8)}18%{opacity:1;transform:scale(1.08)}36%{opacity:.25;transform:scale(.94)}54%{opacity:1;transform:scale(1.1)}72%{opacity:.3;transform:scale(.96)}88%{opacity:.9;transform:scale(1.05)} }
+      @keyframes bellringb { 0%,100%{opacity:0;transform:scale(.8)}18%{opacity:1;transform:scale(1.08)}36%{opacity:.25;transform:scale(.94)}54%{opacity:1;transform:scale(1.1)}72%{opacity:.3;transform:scale(.96)}88%{opacity:.9;transform:scale(1.05)} }
+      @keyframes blockjump { 0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(3px) scale(1.05,.94)}58%{transform:translateY(-17px) scale(.97,1.05) rotate(-2deg)}80%{transform:translateY(0) scale(1.05,.94)} }
+      @keyframes blockjumpa { 0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(3px) scale(1.05,.94)}58%{transform:translateY(-17px) scale(.97,1.05) rotate(-2deg)}80%{transform:translateY(0) scale(1.05,.94)} }
+      @keyframes blockjumpb { 0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(3px) scale(1.05,.94)}58%{transform:translateY(-17px) scale(.97,1.05) rotate(-2deg)}80%{transform:translateY(0) scale(1.05,.94)} }
+      @keyframes blocktop { 0%,100%{transform:translateY(0) rotate(0)}28%{transform:translateY(3px) scale(1.06,.93)}58%{transform:translateY(-30px) rotate(14deg) scale(.96,1.06)}80%{transform:translateY(0) rotate(-4deg) scale(1.05,.95)} }
+      @keyframes blocktopa { 0%,100%{transform:translateY(0) rotate(0)}28%{transform:translateY(3px) scale(1.06,.93)}58%{transform:translateY(-30px) rotate(14deg) scale(.96,1.06)}80%{transform:translateY(0) rotate(-4deg) scale(1.05,.95)} }
+      @keyframes blocktopb { 0%,100%{transform:translateY(0) rotate(0)}28%{transform:translateY(3px) scale(1.06,.93)}58%{transform:translateY(-30px) rotate(14deg) scale(.96,1.06)}80%{transform:translateY(0) rotate(-4deg) scale(1.05,.95)} }
+      @keyframes squashbig { 0%,100%{transform:scale(1,1) translateY(0)}20%{transform:scale(1.13,.8) translateY(7px)}44%{transform:scale(.93,1.13) translateY(-13px)}64%{transform:scale(1.09,.87) translateY(5px)}82%{transform:scale(.97,1.06) translateY(-6px)} }
+      @keyframes squashbiga { 0%,100%{transform:scale(1,1) translateY(0)}20%{transform:scale(1.13,.8) translateY(7px)}44%{transform:scale(.93,1.13) translateY(-13px)}64%{transform:scale(1.09,.87) translateY(5px)}82%{transform:scale(.97,1.06) translateY(-6px)} }
+      @keyframes squashbigb { 0%,100%{transform:scale(1,1) translateY(0)}20%{transform:scale(1.13,.8) translateY(7px)}44%{transform:scale(.93,1.13) translateY(-13px)}64%{transform:scale(1.09,.87) translateY(5px)}82%{transform:scale(.97,1.06) translateY(-6px)} }
+      @keyframes unicornpop { 0%,100%{transform:translateY(0) scale(1) rotate(0)}30%{transform:translateY(-27px) scale(1.14) rotate(-4deg)}52%{transform:translateY(-20px) scale(1.12) rotate(4deg)}74%{transform:translateY(-25px) scale(1.13) rotate(-2deg)} }
+      @keyframes unicornpopa { 0%,100%{transform:translateY(0) scale(1) rotate(0)}30%{transform:translateY(-27px) scale(1.14) rotate(-4deg)}52%{transform:translateY(-20px) scale(1.12) rotate(4deg)}74%{transform:translateY(-25px) scale(1.13) rotate(-2deg)} }
+      @keyframes unicornpopb { 0%,100%{transform:translateY(0) scale(1) rotate(0)}30%{transform:translateY(-27px) scale(1.14) rotate(-4deg)}52%{transform:translateY(-20px) scale(1.12) rotate(4deg)}74%{transform:translateY(-25px) scale(1.13) rotate(-2deg)} }
+      @keyframes rollgo { 0%,100%{transform:translateX(0) rotate(0)}26%{transform:translateX(17px) rotate(1.4deg)}52%{transform:translateX(20px) translateY(-2px)}76%{transform:translateX(-11px) rotate(-1.4deg)} }
+      @keyframes rollgoa { 0%,100%{transform:translateX(0) rotate(0)}26%{transform:translateX(17px) rotate(1.4deg)}52%{transform:translateX(20px) translateY(-2px)}76%{transform:translateX(-11px) rotate(-1.4deg)} }
+      @keyframes rollgob { 0%,100%{transform:translateX(0) rotate(0)}26%{transform:translateX(17px) rotate(1.4deg)}52%{transform:translateX(20px) translateY(-2px)}76%{transform:translateX(-11px) rotate(-1.4deg)} }
+      @keyframes gearspin { 0%{transform:rotate(0)}100%{transform:rotate(540deg)} }
+      @keyframes gearspina { 0%{transform:rotate(0)}100%{transform:rotate(540deg)} }
+      @keyframes gearspinb { 0%{transform:rotate(0)}100%{transform:rotate(540deg)} }
+      @keyframes gearspinrev { 0%{transform:rotate(0)}100%{transform:rotate(-540deg)} }
+      @keyframes gearspinreva { 0%{transform:rotate(0)}100%{transform:rotate(-540deg)} }
+      @keyframes gearspinrevb { 0%{transform:rotate(0)}100%{transform:rotate(-540deg)} }
+      @keyframes dogwig { 0%,100%{transform:rotate(0)}22%{transform:rotate(-13deg)}48%{transform:rotate(13deg)}74%{transform:rotate(-8deg)} }
+      @keyframes dogwiga { 0%,100%{transform:rotate(0)}22%{transform:rotate(-13deg)}48%{transform:rotate(13deg)}74%{transform:rotate(-8deg)} }
+      @keyframes dogwigb { 0%,100%{transform:rotate(0)}22%{transform:rotate(-13deg)}48%{transform:rotate(13deg)}74%{transform:rotate(-8deg)} }
+      @keyframes beadslide { 0%,100%{transform:translateX(0)}30%{transform:translateX(9px)}58%{transform:translateX(-9px)}82%{transform:translateX(5px)} }
+      @keyframes beadslidea { 0%,100%{transform:translateX(0)}30%{transform:translateX(9px)}58%{transform:translateX(-9px)}82%{transform:translateX(5px)} }
+      @keyframes beadslideb { 0%,100%{transform:translateX(0)}30%{transform:translateX(9px)}58%{transform:translateX(-9px)}82%{transform:translateX(5px)} }
+      @keyframes wiggle { 0%,100%{transform:rotate(0) translateY(0)}18%{transform:rotate(-7deg) translateY(-8px)}38%{transform:rotate(7deg)}58%{transform:rotate(-7deg) translateY(-8px)}78%{transform:rotate(5deg)} }
+      @keyframes wigglea { 0%,100%{transform:rotate(0) translateY(0)}18%{transform:rotate(-7deg) translateY(-8px)}38%{transform:rotate(7deg)}58%{transform:rotate(-7deg) translateY(-8px)}78%{transform:rotate(5deg)} }
+      @keyframes wiggleb { 0%,100%{transform:rotate(0) translateY(0)}18%{transform:rotate(-7deg) translateY(-8px)}38%{transform:rotate(7deg)}58%{transform:rotate(-7deg) translateY(-8px)}78%{transform:rotate(5deg)} }
+      @keyframes arch { 0%,100%{transform:scale(1,1) translateY(0)}30%{transform:scale(.9,1.16) translateY(-12px) rotate(-3deg)}58%{transform:scale(1.08,.9) translateY(4px)}80%{transform:scale(.96,1.08) translateY(-7px)} }
+      @keyframes archa { 0%,100%{transform:scale(1,1) translateY(0)}30%{transform:scale(.9,1.16) translateY(-12px) rotate(-3deg)}58%{transform:scale(1.08,.9) translateY(4px)}80%{transform:scale(.96,1.08) translateY(-7px)} }
+      @keyframes archb { 0%,100%{transform:scale(1,1) translateY(0)}30%{transform:scale(.9,1.16) translateY(-12px) rotate(-3deg)}58%{transform:scale(1.08,.9) translateY(4px)}80%{transform:scale(.96,1.08) translateY(-7px)} }
+      @keyframes sway { 0%,100%{transform:rotate(0) translateY(0)}26%{transform:rotate(-6deg) translateY(-5px)}54%{transform:rotate(6deg) translateY(-5px)}80%{transform:rotate(-3deg)} }
+      @keyframes swaya { 0%,100%{transform:rotate(0) translateY(0)}26%{transform:rotate(-6deg) translateY(-5px)}54%{transform:rotate(6deg) translateY(-5px)}80%{transform:rotate(-3deg)} }
+      @keyframes swayb { 0%,100%{transform:rotate(0) translateY(0)}26%{transform:rotate(-6deg) translateY(-5px)}54%{transform:rotate(6deg) translateY(-5px)}80%{transform:rotate(-3deg)} }
+      @keyframes waddle { 0%,100%{transform:rotate(0) translateX(0)}16%{transform:rotate(-11deg) translateX(-7px)}36%{transform:rotate(11deg) translateX(7px)}56%{transform:rotate(-11deg) translateX(-7px)}76%{transform:rotate(9deg) translateX(6px)} }
+      @keyframes waddlea { 0%,100%{transform:rotate(0) translateX(0)}16%{transform:rotate(-11deg) translateX(-7px)}36%{transform:rotate(11deg) translateX(7px)}56%{transform:rotate(-11deg) translateX(-7px)}76%{transform:rotate(9deg) translateX(6px)} }
+      @keyframes waddleb { 0%,100%{transform:rotate(0) translateX(0)}16%{transform:rotate(-11deg) translateX(-7px)}36%{transform:rotate(11deg) translateX(7px)}56%{transform:rotate(-11deg) translateX(-7px)}76%{transform:rotate(9deg) translateX(6px)} }
+      @keyframes bigjump { 0%,100%{transform:translateY(0) scale(1,1)}18%{transform:translateY(7px) scale(1.14,.82)}46%{transform:translateY(-46px) scale(.92,1.12) rotate(-4deg)}68%{transform:translateY(0) scale(1.12,.86)}84%{transform:translateY(-16px) scale(.97,1.05)} }
+      @keyframes bigjumpa { 0%,100%{transform:translateY(0) scale(1,1)}18%{transform:translateY(7px) scale(1.14,.82)}46%{transform:translateY(-46px) scale(.92,1.12) rotate(-4deg)}68%{transform:translateY(0) scale(1.12,.86)}84%{transform:translateY(-16px) scale(.97,1.05)} }
+      @keyframes bigjumpb { 0%,100%{transform:translateY(0) scale(1,1)}18%{transform:translateY(7px) scale(1.14,.82)}46%{transform:translateY(-46px) scale(.92,1.12) rotate(-4deg)}68%{transform:translateY(0) scale(1.12,.86)}84%{transform:translateY(-16px) scale(.97,1.05)} }
+      @keyframes roar { 0%,100%{transform:scale(1) rotate(0)}24%{transform:scale(1.16) rotate(-2.5deg)}46%{transform:scale(1.13) rotate(2.5deg)}68%{transform:scale(1.17) rotate(-2deg)} }
+      @keyframes roara { 0%,100%{transform:scale(1) rotate(0)}24%{transform:scale(1.16) rotate(-2.5deg)}46%{transform:scale(1.13) rotate(2.5deg)}68%{transform:scale(1.17) rotate(-2deg)} }
+      @keyframes roarb { 0%,100%{transform:scale(1) rotate(0)}24%{transform:scale(1.16) rotate(-2.5deg)}46%{transform:scale(1.13) rotate(2.5deg)}68%{transform:scale(1.17) rotate(-2deg)} }
+      @keyframes swing { 0%,100%{transform:rotate(0) translateY(0)}22%{transform:rotate(-15deg) translateY(-12px)}48%{transform:rotate(15deg) translateY(-12px)}74%{transform:rotate(-10deg) translateY(-7px)} }
+      @keyframes swinga { 0%,100%{transform:rotate(0) translateY(0)}22%{transform:rotate(-15deg) translateY(-12px)}48%{transform:rotate(15deg) translateY(-12px)}74%{transform:rotate(-10deg) translateY(-7px)} }
+      @keyframes swingb { 0%,100%{transform:rotate(0) translateY(0)}22%{transform:rotate(-15deg) translateY(-12px)}48%{transform:rotate(15deg) translateY(-12px)}74%{transform:rotate(-10deg) translateY(-7px)} }
+      @keyframes splash { 0%,100%{transform:scale(1,1) translateY(0)}22%{transform:scale(1.16,.8) translateY(8px)}48%{transform:scale(.92,1.14) translateY(-16px) rotate(3deg)}70%{transform:scale(1.12,.86) translateY(6px) rotate(-3deg)}86%{transform:scale(.97,1.06) translateY(-6px)} }
+      @keyframes splasha { 0%,100%{transform:scale(1,1) translateY(0)}22%{transform:scale(1.16,.8) translateY(8px)}48%{transform:scale(.92,1.14) translateY(-16px) rotate(3deg)}70%{transform:scale(1.12,.86) translateY(6px) rotate(-3deg)}86%{transform:scale(.97,1.06) translateY(-6px)} }
+      @keyframes splashb { 0%,100%{transform:scale(1,1) translateY(0)}22%{transform:scale(1.16,.8) translateY(8px)}48%{transform:scale(.92,1.14) translateY(-16px) rotate(3deg)}70%{transform:scale(1.12,.86) translateY(6px) rotate(-3deg)}86%{transform:scale(.97,1.06) translateY(-6px)} }
+
+
+      /* ---------- el bebe: palmetes, rialleta i un beset ---------- */
+      .act-bebe { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .act-bebe { animation: bebedance 1.6s ease-in-out 0s both; }
+      .bebe-arm-l { transform-box: fill-box; transform-origin: 92% 10%; }
+      .tile.tapped .bebe-arm-l { animation: clapl 1.6s ease-in-out 0s both; }
+      .bebe-arm-r { transform-box: fill-box; transform-origin: 8% 10%; }
+      .tile.tapped .bebe-arm-r { animation: clapr 1.6s ease-in-out 0s both; }
+      .bebe-head { transform-box: fill-box; transform-origin: 50% 96%; }
+      .tile.tapped .bebe-head { animation: bebetilt 1.6s ease-in-out 0s both; }
+      @keyframes bebedance { 0%,100%{transform:rotate(0) translateY(0)} 16%{transform:rotate(-4deg) translateY(-7px)} 34%{transform:rotate(4deg) translateY(0)} 52%{transform:rotate(-4deg) translateY(-7px)} 70%{transform:rotate(3deg) translateY(-4px)} 86%{transform:rotate(-2deg) translateY(-9px) scale(1.03)} }
+      @keyframes bebedancea { 0%,100%{transform:rotate(0) translateY(0)} 16%{transform:rotate(-4deg) translateY(-7px)} 34%{transform:rotate(4deg) translateY(0)} 52%{transform:rotate(-4deg) translateY(-7px)} 70%{transform:rotate(3deg) translateY(-4px)} 86%{transform:rotate(-2deg) translateY(-9px) scale(1.03)} }
+      @keyframes bebedanceb { 0%,100%{transform:rotate(0) translateY(0)} 16%{transform:rotate(-4deg) translateY(-7px)} 34%{transform:rotate(4deg) translateY(0)} 52%{transform:rotate(-4deg) translateY(-7px)} 70%{transform:rotate(3deg) translateY(-4px)} 86%{transform:rotate(-2deg) translateY(-9px) scale(1.03)} }
+      @keyframes clapl { 0%,100%{transform:rotate(0)} 18%{transform:rotate(42deg)} 36%{transform:rotate(10deg)} 54%{transform:rotate(42deg)} 72%{transform:rotate(12deg)} 88%{transform:rotate(30deg)} }
+      @keyframes clapla { 0%,100%{transform:rotate(0)} 18%{transform:rotate(42deg)} 36%{transform:rotate(10deg)} 54%{transform:rotate(42deg)} 72%{transform:rotate(12deg)} 88%{transform:rotate(30deg)} }
+      @keyframes claplb { 0%,100%{transform:rotate(0)} 18%{transform:rotate(42deg)} 36%{transform:rotate(10deg)} 54%{transform:rotate(42deg)} 72%{transform:rotate(12deg)} 88%{transform:rotate(30deg)} }
+      @keyframes clapr { 0%,100%{transform:rotate(0)} 18%{transform:rotate(-42deg)} 36%{transform:rotate(-10deg)} 54%{transform:rotate(-42deg)} 72%{transform:rotate(-12deg)} 88%{transform:rotate(-30deg)} }
+      @keyframes clapra { 0%,100%{transform:rotate(0)} 18%{transform:rotate(-42deg)} 36%{transform:rotate(-10deg)} 54%{transform:rotate(-42deg)} 72%{transform:rotate(-12deg)} 88%{transform:rotate(-30deg)} }
+      @keyframes claprb { 0%,100%{transform:rotate(0)} 18%{transform:rotate(-42deg)} 36%{transform:rotate(-10deg)} 54%{transform:rotate(-42deg)} 72%{transform:rotate(-12deg)} 88%{transform:rotate(-30deg)} }
+      @keyframes bebetilt { 0%,100%{transform:rotate(0)} 24%{transform:rotate(-7deg)} 52%{transform:rotate(7deg)} 80%{transform:rotate(-4deg) translateY(-3px)} }
+      @keyframes bebetilta { 0%,100%{transform:rotate(0)} 24%{transform:rotate(-7deg)} 52%{transform:rotate(7deg)} 80%{transform:rotate(-4deg) translateY(-3px)} }
+      @keyframes bebetiltb { 0%,100%{transform:rotate(0)} 24%{transform:rotate(-7deg)} 52%{transform:rotate(7deg)} 80%{transform:rotate(-4deg) translateY(-3px)} }
+
+      /* Animals sorpresa darrere les portes del Cucu: el dibuix fa
+         el seu moviment en obrir-se la porta. */
+      @media (prefers-reduced-motion: reduce) {
+        .disc.toy svg *, .menu-visual svg *, .door-photo svg * { animation: none !important; }
+      }
+.tile.tapped .door-photo.act-wiggle { animation: wiggle 1s ease-in-out 2 both; transform-origin: 50% 88%; }
+.tile.tapped .door-photo.act-arch { animation: arch 1s ease-in-out 2 both; transform-origin: 50% 88%; }
+.tile.tapped .door-photo.act-sway { animation: sway 1s ease-in-out 2 both; transform-origin: 50% 88%; }
+.tile.tapped .door-photo.act-waddle { animation: waddle 1s ease-in-out 2 both; transform-origin: 50% 88%; }
+.tile.tapped .door-photo.act-bigjump { animation: bigjump 1s ease-in-out 2 both; transform-origin: 50% 88%; }
+.tile.tapped .door-photo.act-roar { animation: roar 1s ease-in-out 2 both; transform-origin: 50% 88%; }
+.tile.tapped .door-photo.act-swing { animation: swing 1s ease-in-out 2 both; transform-origin: 50% 88%; }
+.tile.tapped .door-photo.act-splash { animation: splash 1s ease-in-out 2 both; transform-origin: 50% 88%; }
+
+      /* ============================================================
+         Redisseny visual: un conte càlid de Sagunt.
+         Cel de meló, sol suau, targetes com a caramels i un
+         escenari propi per a cada joc. Només estil: la lògica,
+         les veus i els sons no canvien.
+         ============================================================ */
+      body {
+        font-family: "Arial Rounded MT Bold", "Helvetica Rounded", "Comic Sans MS", -apple-system, "Helvetica Neue", Arial, sans-serif;
+        background:
+          radial-gradient(circle at 90% 4%, rgba(255,236,170,.95) 0, rgba(255,236,170,.55) 90px, rgba(255,236,170,0) 190px),
+          radial-gradient(circle, rgba(255,255,255,.5) 3px, rgba(255,255,255,0) 4px),
+          linear-gradient(180deg, #9fdcf5 0%, #cdeffb 34%, #fff3d3 68%, #dcf6c2 100%);
+        background-size: auto, 92px 92px, auto;
+      }
+      .cloud { opacity: .85; box-shadow: 0 10px 24px rgba(91,42,82,.08); }
+      .hills path:first-child { fill: #a9e79b; }
+      .hills path:last-child { fill: #6fd67e; }
+      h1 {
+        display: inline-block; color: #5b2a52;
+        background: rgba(255,255,255,.88); padding: 4px 30px 8px; border-radius: 999px;
+        border: 4px solid #fff; box-shadow: 0 6px 0 rgba(91,42,82,.14), 0 14px 26px rgba(91,42,82,.12);
+        text-shadow: none; letter-spacing: .01em;
+      }
+      .round-btn {
+        border: 4px solid #fff; color: #5b2a52;
+        background: linear-gradient(180deg, #ffffff, #ffeef7);
+        box-shadow: 0 6px 0 rgba(91,42,82,.18), 0 14px 24px rgba(91,42,82,.16);
+      }
+      .back-btn { background: linear-gradient(180deg, #eaffea, #bff0c8); }
+      .again-btn { background: linear-gradient(180deg, #fff7d6, #ffe08a); }
+      .info-btn { background: rgba(255,255,255,.92); color: #5b2a52; border-color: #fff; }
+      .name {
+        color: #5b2a52; border: 3px solid #fff;
+        box-shadow: 0 5px 0 rgba(91,42,82,.16), 0 12px 22px rgba(91,42,82,.12);
+      }
+      .bubble {
+        background: linear-gradient(180deg, #fff3c4, #ffd166); color: #7c2d12;
+        border: 4px solid #fff; box-shadow: 0 7px 0 rgba(180,83,9,.28), 0 16px 28px rgba(180,83,9,.22);
+      }
+      .spark { font-size: 36px; margin: -18px 0 0 -18px; text-shadow: 0 3px 8px rgba(91,42,82,.3); }
+
+      /* ----- menú: tres targetes-caramel ben diferents ----- */
+      #screen-menu::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 26px; z-index: 1; pointer-events: none;
+        background:
+          radial-gradient(circle at 14px 0, #ff8fab 13px, rgba(255,143,171,0) 14px),
+          radial-gradient(circle at 14px 0, #ffd166 13px, rgba(255,209,102,0) 14px),
+          radial-gradient(circle at 14px 0, #6fd67e 13px, rgba(111,214,126,0) 14px),
+          radial-gradient(circle at 14px 0, #7cc7ff 13px, rgba(124,199,255,0) 14px);
+        background-size: 112px 26px, 112px 26px, 112px 26px, 112px 26px;
+        background-position: 0 0, 28px 0, 56px 0, 84px 0;
+        background-repeat: repeat-x;
+        opacity: .9;
+      }
+      .menu-grid { padding: 6px 18px 20px; }
+      .menu-card {
+        border-radius: 36px; border: 5px solid #fff; padding: 10px 20px;
+        box-shadow: 0 8px 0 rgba(91,42,82,.14), 0 20px 34px rgba(91,42,82,.16);
+      }
+      .menu-card:nth-child(1) { background: linear-gradient(135deg, #ffe3ee, #ffb3cd); }
+      .menu-card:nth-child(2) { background: linear-gradient(135deg, #ece4ff, #c4b5fd); }
+      .menu-card:nth-child(3) { background: linear-gradient(135deg, #dcfce7, #86efac); }
+      .menu-visual {
+        border: 7px solid #fff; border-radius: 26%;
+        box-shadow: 0 10px 0 rgba(91,42,82,.12), 0 20px 32px rgba(91,42,82,.2);
+      }
+      .menu-card:nth-child(1) .menu-visual .badge { background: #e11d63; box-shadow: 0 4px 0 #9d174d; }
+      .menu-card:nth-child(2) .menu-visual .badge { background: #7c3aed; box-shadow: 0 4px 0 #4c1d95; }
+      .menu-card:nth-child(3) .menu-visual .badge { background: #059669; box-shadow: 0 4px 0 #065f46; }
+      .menu-door { background: repeating-linear-gradient(90deg, #ff8fab 0 30px, #f472b6 30px 60px); }
+      .menu-label {
+        color: #5b2a52; background: rgba(255,255,255,.92);
+        padding: 4px 28px 9px; border-radius: 999px; border: 4px solid #fff;
+        box-shadow: 0 6px 0 rgba(91,42,82,.14); text-shadow: none; white-space: nowrap;
+      }
+      .menu-card:active { transform: scale(.975); }
+
+      /* ----- Cucú: la caseta amb teulada i garlanda ----- */
+      #screen-cucu {
+        background:
+          radial-gradient(circle at 10% 6%, rgba(255,236,170,.9) 0, rgba(255,236,170,0) 170px),
+          radial-gradient(circle, rgba(255,255,255,.45) 3px, rgba(255,255,255,0) 4px),
+          linear-gradient(180deg, #ffd9c2 0%, #ffe9d6 42%, #ffeef2 72%, #dcf6c2 100%);
+        background-size: auto, 96px 96px, auto;
+      }
+      .door-scene { margin-top: 4.5vh; }
+      .door-scene::before {
+        content: ""; position: absolute; z-index: 3; left: -7%; right: -7%; top: -11.5%; height: 15%;
+        background: linear-gradient(180deg, #f28b6c, #e2725b);
+        border-radius: 28px 28px 12px 12px;
+        -webkit-clip-path: polygon(50% 0, 100% 100%, 0 100%);
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+        box-shadow: 0 10px 22px rgba(160,70,40,.25);
+        pointer-events: none;
+      }
+      .door-photo, .door-panel {
+        border: 10px solid #fff;
+        border-radius: 24% 24% 8% 8% / 17% 17% 8% 8%;
+        box-shadow: 0 0 0 6px #e2725b, 0 24px 44px rgba(160,70,40,.28);
+      }
+      .door-panel {
+        background:
+          radial-gradient(circle, rgba(255,255,255,.85) 5px, rgba(255,255,255,0) 6px),
+          radial-gradient(circle, rgba(255,209,102,.9) 5px, rgba(255,209,102,0) 6px),
+          repeating-linear-gradient(90deg, #ff8fab 0 44px, #f472b6 44px 88px);
+        background-size: 64px 64px, 64px 64px, auto;
+        background-position: 0 0, 32px 32px, 0 0;
+      }
+      .door-panel .knob {
+        width: 44px; height: 44px; margin-top: -22px; right: 22px;
+        background: radial-gradient(circle at 35% 32%, #fff7c2, #facc15 65%, #eab308);
+        border: 5px solid #fff; box-shadow: 0 5px 12px rgba(146,64,14,.4);
+      }
+      .cucu-name { background: linear-gradient(180deg, #ffffff, #ffe3ee); color: #9d174d; }
+
+      /* ----- Què és?: escenari amb focus suau ----- */
+      #screen-quees {
+        background:
+          radial-gradient(ellipse 72% 52% at 50% 46%, rgba(255,255,255,.95) 0%, rgba(255,248,220,.75) 55%, rgba(255,248,220,0) 78%),
+          radial-gradient(circle, rgba(255,255,255,.5) 3px, rgba(255,255,255,0) 4px),
+          linear-gradient(180deg, #d9ccff 0%, #ece4ff 40%, #fff3d3 78%, #ffe3ee 100%);
+        background-size: auto, 92px 92px, auto;
+      }
+      .quees-stage::after {
+        content: ""; position: absolute; left: 50%; bottom: 3%; width: 62%; height: 9%;
+        margin-left: -31%; border-radius: 50%; pointer-events: none;
+        background: radial-gradient(ellipse, rgba(124,58,237,.28), rgba(124,58,237,0) 70%);
+      }
+      .quees-disc {
+        border: 10px solid #fff;
+        box-shadow: 0 0 0 6px #c4b5fd, 0 26px 46px rgba(76,29,149,.28);
+      }
+      .quees-disc.toy { border-radius: 24%; }
+      .quees-name { background: linear-gradient(180deg, #8b5cf6, #7c3aed); color: #fff; }
+      .hint-pill { background: linear-gradient(180deg, #ffd166, #f59e0b); color: #713f12; }
+      .next-btn {
+        border: 5px solid #fff;
+        background: linear-gradient(180deg, #ff9a7a, #f97316);
+        box-shadow: 0 8px 0 #c2410c, 0 18px 30px rgba(194,65,12,.35);
+      }
+
+      /* ----- On està?: un jardí alegre ----- */
+      #screen-on {
+        background:
+          radial-gradient(circle at 92% 5%, rgba(255,236,170,.9) 0, rgba(255,236,170,0) 160px),
+          radial-gradient(circle, rgba(255,143,171,.55) 4px, rgba(255,143,171,0) 5px),
+          radial-gradient(circle, rgba(255,209,102,.6) 4px, rgba(255,209,102,0) 5px),
+          linear-gradient(180deg, #bdeffb 0%, #dcf6c2 55%, #a9e79b 100%);
+        background-size: auto, 110px 110px, 110px 110px, auto;
+        background-position: 0 0, 0 60%, 55px 72%, 0 0;
+      }
+      .on-prompt .name {
+        background: linear-gradient(180deg, #10b981, #059669); color: #fff;
+        animation: promptWiggle 2.8s ease-in-out infinite;
+      }
+      @keyframes promptWiggle { 0%,100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg) scale(1.03); } }
+      .on-grid .tile {
+        justify-self: center; padding: 10px 12px 12px; border-radius: 32px;
+        background: rgba(255,255,255,.62); border: 4px solid rgba(255,255,255,.9);
+        box-shadow: 0 8px 0 rgba(6,95,70,.12), 0 18px 30px rgba(6,95,70,.16);
+      }
+      .on-disc {
+        width: 38vw; height: 38vw; max-width: 29vh; max-height: 29vh;
+        width: min(38vw, 29vh, 320px); height: min(38vw, 29vh, 320px);
+        border: 7px solid #fff;
+        box-shadow: 0 10px 24px rgba(6,95,70,.22);
+      }
+      .on-grid .name { background: #fff; color: #065f46; }
+      .tile.hint-glow .disc { box-shadow: 0 0 0 9px #facc15, 0 0 40px 12px rgba(250,204,21,.8); }
+
+      /* ----- porta d'inici i panell de majors ----- */
+      .start-gate {
+        background:
+          radial-gradient(circle at 50% 30%, rgba(255,255,255,.95) 0, rgba(255,248,220,.6) 220px, rgba(255,248,220,0) 420px),
+          radial-gradient(circle, rgba(255,255,255,.55) 4px, rgba(255,255,255,0) 5px),
+          linear-gradient(180deg, #9fdcf5 0%, #fff3d3 58%, #dcf6c2 100%);
+        background-size: auto, 96px 96px, auto;
+      }
+      .start-btn {
+        border: 7px solid #fff;
+        background: linear-gradient(180deg, #ff9a7a, #f43f5e);
+        box-shadow: 0 10px 0 #be123c, 0 24px 42px rgba(190,18,60,.35);
+        animation: startPulse 2.2s ease-in-out 4;
+      }
+      @keyframes startPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+      .start-btn:active { animation: none; transform: translateY(6px); box-shadow: 0 4px 0 #be123c; }
+      .start-hint { color: #5b2a52; border: 3px solid #fff; box-shadow: 0 5px 0 rgba(91,42,82,.15); }
+      .panel { border-radius: 36px; border: 5px solid #fff; background: linear-gradient(180deg, #fffdf5, #fff3d3); }
+      .panel h2 { color: #5b2a52; }
+      .close { background: linear-gradient(180deg, #34d399, #059669); box-shadow: 0 5px 0 #065f46; border-radius: 999px; }
+
+      @media (max-width: 600px) {
+        .menu-card { padding: 8px 12px; border-radius: 28px; }
+        .menu-label { padding: 3px 16px 7px; margin-left: 12px; }
+        h1 { padding: 3px 20px 6px; }
+        .on-grid .tile { padding: 7px 8px 9px; border-radius: 24px; }
+      }
+      @media (orientation: landscape) and (max-height: 600px) {
+        .door-scene { margin-top: 3.5vh; }
+        .on-disc { width: 25vh; height: 25vh; width: min(38vw, 25vh, 320px); height: min(38vw, 25vh, 320px); }
+        .menu-card { padding: 6px 16px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .start-btn, .on-prompt .name { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene">
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <svg class="hills" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 120 Q250 40 520 110 T1000 90 V200 H0 Z" fill="#86efac" opacity=".65"/>
+        <path d="M0 160 Q300 95 620 150 T1000 140 V200 H0 Z" fill="#4ade80" opacity=".55"/>
+      </svg>
+
+      <!-- Menú -->
+      <section class="screen on" id="screen-menu">
+        <header>
+          <h1>Tria un joc!</h1>
+          <button class="round-btn info-btn" id="infoBtn" aria-label="Informació per a majors">i</button>
+        </header>
+        <div class="menu-grid">
+          <button class="menu-card" id="menuCucu" aria-label="Jugar al Cucú">
+            <span class="menu-visual"><span class="menu-door"><span class="star">⭐</span><span class="knob"></span></span><span class="badge">Cucú!</span></span>
+            <span class="menu-label">Cucú!</span>
+          </button>
+          <button class="menu-card" id="menuQuees" aria-label="Jugar a Què és?">
+            <span class="menu-visual" id="menuQueesVisual"><span class="badge">què és?</span></span>
+            <span class="menu-label">Què és?</span>
+          </button>
+          <button class="menu-card" id="menuOn" aria-label="Jugar a On està?">
+            <span class="menu-visual" id="menuOnVisual"><span class="badge">🔎 on està?</span></span>
+            <span class="menu-label">On està?</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Cucú -->
+      <section class="screen" id="screen-cucu">
+        <header>
+          <button class="round-btn back-btn" data-home aria-label="Torna a triar joc">🏠</button>
+          <h1>Qui s'amaga?</h1>
+          <button class="round-btn again-btn" id="cucuAgain" aria-label="Escolta-ho una altra vegada">🔊</button>
+        </header>
+        <div class="cucu-stage">
+          <button class="tile door-tile" id="doorTile" aria-label="Porta del Cucú: toca per a obrir">
+            <span class="bubble" id="cucuBubble" aria-hidden="true">Cucú!</span>
+            <span class="door-scene">
+              <span class="door-photo" id="doorPhoto"></span>
+              <span class="door-panel"><span class="star">⭐</span><span class="knob"></span></span>
+            </span>
+          </button>
+        </div>
+        <div class="footer"><span class="name cucu-name" id="cucuName">qui és?</span></div>
+      </section>
+
+      <!-- Què és? -->
+      <section class="screen" id="screen-quees">
+        <header>
+          <button class="round-btn back-btn" data-home aria-label="Torna a triar joc">🏠</button>
+          <h1>Què és?</h1>
+          <button class="round-btn again-btn" id="queesAgain" aria-label="Escolta-ho una altra vegada">🔊</button>
+        </header>
+        <div class="quees-stage">
+          <button class="tile" id="queesTile" aria-label="Què és? Toca el dibuix">
+            <span class="bubble" id="queesBubble" aria-hidden="true">?</span>
+            <span class="disc quees-disc" id="queesDisc"></span>
+            <span class="name quees-name" id="queesName">què és?</span>
+          </button>
+          <button class="next-btn" id="queesNext" aria-label="Un altre">➡️</button>
+        </div>
+        <div class="footer"><span class="name hint-pill" id="queesHint">Escolta… què és? 🤔</span></div>
+      </section>
+
+      <!-- On està? -->
+      <section class="screen" id="screen-on">
+        <header>
+          <button class="round-btn back-btn" data-home aria-label="Torna a triar joc">🏠</button>
+          <h1>On està?</h1>
+          <button class="round-btn again-btn" id="onAgain" aria-label="Escolta la pregunta una altra vegada">🔊</button>
+        </header>
+        <div class="on-prompt"><span class="name" id="onPrompt">On està…?</span></div>
+        <div class="on-grid" id="onGrid"></div>
+      </section>
+    </div>
+
+    <div class="start-gate" id="startGate">
+      <button class="start-btn" id="startBtn">🐾 A jugar!</button>
+      <p class="start-hint">Tres jocs enormes per a Carmen 💛</p>
+    </div>
+
+    <div class="overlay" id="infoOverlay">
+      <div class="panel" role="dialog" aria-label="Informació per a majors">
+        <h2>Els jocs de Carmen 2</h2>
+        <p>Tres jocs enormes, en valencià de Sagunt i amb els noms de casa: el bebé, la alpaca Paca, el carrito, el mono, el pingüino, el pato, el borreguet, el cerdet, la bicicleta, les peces, el gosset, el gatet, el burro i la jirafa. La veu la crida pel seu nom només de tant en tant.</p>
+        <ul>
+          <li><strong>Cucú!</strong> Una porta gegant. Cada vegada que s'obri, una sorpresa a l'atzar —joguets i animals barallats, sense repetir el mateix dues vegades seguides— amb crides i reaccions molt variades. Després de la veu sona el so de veritat de l'animal.</li>
+          <li><strong>Què és?</strong> Un dibuix enorme, pregunta variada i una pausa de silenci perquè Carmen intente dir-ho. Després, el nom, el so, un elogi i al següent. L'ordre és aleatori en cada partida, sense repeticions fins a acabar tots. Tocar el dibuix repeteix la celebració; la fletxa passa a l'altre.</li>
+          <li><strong>On està?</strong> La veu pregunta per un joguet o animal i ixen quatre opcions grans. Si l'encerta: palmetes, una reacció molt vistosa i el so de l'animal. Si toca un altre, no passa res: la veu ho torna a preguntar d'una altra manera i, després de uns intents, el correcte brilla una miqueta.</li>
+        </ul>
+        <p>La caseta 🏠 torna a triar joc i l'altaveu 🔊 repeteix la pregunta.</p>
+        <div class="toggles">
+          <button id="voiceToggle" class="on">🗣️ Veu</button>
+          <button id="soundToggle" class="on">🎵 Sons</button>
+        </div>
+        <button class="close" id="infoClose">A jugar!</button>
+        <p class="credits">Els joguets són dibuixos fets a partir de les fotos dels joguets de Carmen, amb els seus colors. Les veus estan gravades per a ella en valencià de Sagunt, amb la pronunciació de casa. Els sons dels animals són gravacions curtes i netes de biblioteques lliures: gosset, borreguet, lleó i elefant de les col·leccions GOLD i Red Library d'Internet Archive (CC0), el miau del gatet de Dan Crosby (CC BY-SA 3.0) i l'oink del cerdet de Secretlondon (CC BY-SA 3.0), via Wikimedia Commons, el muuu de la vaca de JarredGibb (CC0) i l'uh-uh-ah del mono de wilika2 (CC0), via Freesound, l'hipopòtam de cmp1 a Freesound (CC0), el pato de Jonathon Jongsma a Xeno-canto (CC BY-SA 3.0), la granota de MichaeltheFox8621 (CC BY-SA 4.0), el pingüino de Favaro i altres, Scientific Reports 2015 (CC BY 4.0), via Wikimedia Commons, i el rebuzno del burro de felix.blume (CC0), via Freesound i Wikimedia Commons. La jirafa no fa cap so inventat: només la veu i una celebració suau.</p>
+      </div>
+    </div>
+
+    <script>
+      /* Els jocs de Carmen 2: Cucú, Què és? i On està?
+         Pensat per a l'iPad Air 1 (iOS 12, Chrome): sense sintaxi
+         moderna, objectius tàctils enormes, àudio desbloquejat amb
+         el primer toc i resposta immediata. Tot sona per WebAudio
+         decodificant els MP3, perquè Chrome a iOS no reprodueix bé
+         els <audio> ni la veu del sistema (speechSynthesis queda
+         només de respatller). */
+      var ITEMS = [{"id": "bebe", "name": "el bebé", "bubble": "Un beset!", "sound": "bebe", "real": null, "cls": "toy", "style": "background:linear-gradient(180deg,#fff1f2,#ffe4e6)", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"100\" cy=\"186\" rx=\"68\" ry=\"9\" fill=\"rgba(20,83,45,.15)\"/>\n  <path class=\"float-a\" d=\"M158 34 c-5-9-21-3.5-21 7 c0 9 10.5 14 21 23 c10.5-9 21-14 21-23 c0-10.5-16-16-21-7 Z\" fill=\"#ec4899\"/>\n  <path class=\"float-b\" d=\"M34 58 c-4-7-16-2.5-16 5.5 c0 7 8 11 16 18 c8-7 16-11 16-18 c0-8-12-12.5-16-5.5 Z\" fill=\"#f472b6\"/>\n  <g class=\"idle-sway\"><g class=\"act-bebe\">\n    <path d=\"M66 150 Q52 166 44 176\" fill=\"none\" stroke=\"#f0bd96\" stroke-width=\"19\" stroke-linecap=\"round\"/>\n    <path d=\"M134 150 Q148 166 156 176\" fill=\"none\" stroke=\"#f0bd96\" stroke-width=\"19\" stroke-linecap=\"round\"/>\n    <ellipse cx=\"40\" cy=\"180\" rx=\"15\" ry=\"9\" fill=\"#f0bd96\" stroke=\"#dfa276\" stroke-width=\"2.5\"/>\n    <ellipse cx=\"160\" cy=\"180\" rx=\"15\" ry=\"9\" fill=\"#f0bd96\" stroke=\"#dfa276\" stroke-width=\"2.5\"/>\n    <g fill=\"#f0bd96\" stroke=\"#dfa276\" stroke-width=\"1.8\"><circle cx=\"29\" cy=\"176\" r=\"4\"/><circle cx=\"37\" cy=\"173\" r=\"4.4\"/><circle cx=\"46\" cy=\"174\" r=\"4\"/><circle cx=\"171\" cy=\"176\" r=\"4\"/><circle cx=\"163\" cy=\"173\" r=\"4.4\"/><circle cx=\"154\" cy=\"174\" r=\"4\"/></g>\n    <path d=\"M58 112 Q100 100 142 112 Q160 142 140 160 Q120 170 105 158 Q100 152 95 158 Q80 170 60 160 Q40 142 58 112 Z\" fill=\"#ffffff\" stroke=\"#f9a8d4\" stroke-width=\"3\"/>\n    <g transform=\"translate(74,130) scale(0.62,0.62)\"><path d=\"M-9 2 L-17 -3 L-15 5 Z\" fill=\"#f472b6\"/><ellipse cx=\"0\" cy=\"0\" rx=\"10\" ry=\"7.5\" fill=\"#f9a8d4\"/><circle cx=\"8\" cy=\"-6\" r=\"5.5\" fill=\"#f9a8d4\"/><path d=\"M13 -6 L19 -4.5 L13 -3 Z\" fill=\"#f59e0b\"/><circle cx=\"9.5\" cy=\"-7\" r=\"1.3\" fill=\"#1f2937\"/><path d=\"M-2 7 v5 M3 7 v5\" stroke=\"#9ca3af\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><g transform=\"translate(112,124) scale(-0.62,0.62)\"><path d=\"M-9 2 L-17 -3 L-15 5 Z\" fill=\"#f472b6\"/><ellipse cx=\"0\" cy=\"0\" rx=\"10\" ry=\"7.5\" fill=\"#f9a8d4\"/><circle cx=\"8\" cy=\"-6\" r=\"5.5\" fill=\"#f9a8d4\"/><path d=\"M13 -6 L19 -4.5 L13 -3 Z\" fill=\"#f59e0b\"/><circle cx=\"9.5\" cy=\"-7\" r=\"1.3\" fill=\"#1f2937\"/><path d=\"M-2 7 v5 M3 7 v5\" stroke=\"#9ca3af\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><g transform=\"translate(92,146) scale(0.62,0.62)\"><path d=\"M-9 2 L-17 -3 L-15 5 Z\" fill=\"#f472b6\"/><ellipse cx=\"0\" cy=\"0\" rx=\"10\" ry=\"7.5\" fill=\"#f9a8d4\"/><circle cx=\"8\" cy=\"-6\" r=\"5.5\" fill=\"#f9a8d4\"/><path d=\"M13 -6 L19 -4.5 L13 -3 Z\" fill=\"#f59e0b\"/><circle cx=\"9.5\" cy=\"-7\" r=\"1.3\" fill=\"#1f2937\"/><path d=\"M-2 7 v5 M3 7 v5\" stroke=\"#9ca3af\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><g transform=\"translate(130,146) scale(0.55,0.55)\"><path d=\"M-9 2 L-17 -3 L-15 5 Z\" fill=\"#f472b6\"/><ellipse cx=\"0\" cy=\"0\" rx=\"10\" ry=\"7.5\" fill=\"#f9a8d4\"/><circle cx=\"8\" cy=\"-6\" r=\"5.5\" fill=\"#f9a8d4\"/><path d=\"M13 -6 L19 -4.5 L13 -3 Z\" fill=\"#f59e0b\"/><circle cx=\"9.5\" cy=\"-7\" r=\"1.3\" fill=\"#1f2937\"/><path d=\"M-2 7 v5 M3 7 v5\" stroke=\"#9ca3af\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><g transform=\"translate(62,148) scale(-0.55,0.55)\"><path d=\"M-9 2 L-17 -3 L-15 5 Z\" fill=\"#f472b6\"/><ellipse cx=\"0\" cy=\"0\" rx=\"10\" ry=\"7.5\" fill=\"#f9a8d4\"/><circle cx=\"8\" cy=\"-6\" r=\"5.5\" fill=\"#f9a8d4\"/><path d=\"M13 -6 L19 -4.5 L13 -3 Z\" fill=\"#f59e0b\"/><circle cx=\"9.5\" cy=\"-7\" r=\"1.3\" fill=\"#1f2937\"/><path d=\"M-2 7 v5 M3 7 v5\" stroke=\"#9ca3af\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g>\n    <path d=\"M50 150 Q66 164 92 158 M150 150 Q134 164 108 158\" fill=\"none\" stroke=\"#f9a8d4\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n    <path d=\"M62 72 Q100 60 138 72 L147 118 Q100 132 53 118 Z\" fill=\"#f3c6cf\" stroke=\"#e5a3b4\" stroke-width=\"3\"/>\n    <g stroke=\"#eab4c0\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M70 74 L66 116 M84 70 L82 121 M116 70 L118 121 M130 74 L134 116\"/></g>\n    <path d=\"M54 112 Q100 126 146 112 L147 118 Q100 132 53 118 Z\" fill=\"#edaebe\"/>\n    <g transform=\"translate(-26,-25) scale(1.26)\">\n      <path d=\"M118 92 L132 82 L128 98 Z\" fill=\"#ffffff\"/>\n      <ellipse cx=\"103\" cy=\"97\" rx=\"18\" ry=\"12.5\" fill=\"#ffffff\" transform=\"rotate(-8 103 97)\"/>\n      <circle cx=\"86\" cy=\"87\" r=\"9.5\" fill=\"#ffffff\"/>\n      <path d=\"M77 87 L66 90 L77 93 Z\" fill=\"#f59e0b\"/>\n      <circle cx=\"84\" cy=\"85\" r=\"1.9\" fill=\"#1f2937\"/>\n      <path d=\"M96 92 Q108 88 114 96 Q104 103 96 99 Z\" fill=\"#fce7f3\"/>\n      <path d=\"M98 109 v7 M108 108 v7\" stroke=\"#9ca3af\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    </g>\n    <g class=\"bebe-arm-l\">\n      <path d=\"M66 78 Q44 92 36 114\" fill=\"none\" stroke=\"#f3c6cf\" stroke-width=\"25\" stroke-linecap=\"round\"/>\n      <path d=\"M44 104 Q38 112 35 118\" fill=\"none\" stroke=\"#edaebe\" stroke-width=\"25\" stroke-linecap=\"round\"/>\n      <circle cx=\"33\" cy=\"122\" r=\"11.5\" fill=\"#f0bd96\" stroke=\"#dfa276\" stroke-width=\"2.5\"/>\n      <path d=\"M26 116 q-3 6 0 11 M33 114 v12 M40 116 q3 6 0 11\" fill=\"none\" stroke=\"#dfa276\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    </g>\n    <g class=\"bebe-arm-r\">\n      <path d=\"M134 78 Q156 92 164 114\" fill=\"none\" stroke=\"#f3c6cf\" stroke-width=\"25\" stroke-linecap=\"round\"/>\n      <path d=\"M156 104 Q162 112 165 118\" fill=\"none\" stroke=\"#edaebe\" stroke-width=\"25\" stroke-linecap=\"round\"/>\n      <circle cx=\"167\" cy=\"122\" r=\"11.5\" fill=\"#f0bd96\" stroke=\"#dfa276\" stroke-width=\"2.5\"/>\n      <path d=\"M160 116 q-3 6 0 11 M167 114 v12 M174 116 q3 6 0 11\" fill=\"none\" stroke=\"#dfa276\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    </g>\n    <g class=\"bebe-head\">\n      <circle cx=\"63\" cy=\"54\" r=\"8.5\" fill=\"#f8d0ae\" stroke=\"#eab086\" stroke-width=\"2.2\"/>\n      <circle cx=\"137\" cy=\"54\" r=\"8.5\" fill=\"#f8d0ae\" stroke=\"#eab086\" stroke-width=\"2.2\"/>\n      <circle cx=\"100\" cy=\"50\" r=\"40\" fill=\"#fbd9b8\" stroke=\"#eab086\" stroke-width=\"2.6\"/>\n      <path d=\"M100 12 q10-8 16 1 q5 8-4 11 q-8 2-9-5\" fill=\"none\" stroke=\"#b07a4f\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n      <g class=\"eyes\">\n        <circle cx=\"83\" cy=\"51\" r=\"6.8\" fill=\"#4a2f22\"/>\n        <circle cx=\"117\" cy=\"51\" r=\"6.8\" fill=\"#4a2f22\"/>\n        <circle cx=\"85.4\" cy=\"48.4\" r=\"2.3\" fill=\"#ffffff\"/>\n        <circle cx=\"119.4\" cy=\"48.4\" r=\"2.3\" fill=\"#ffffff\"/>\n        <circle cx=\"81.2\" cy=\"54.4\" r=\"1.1\" fill=\"#ffffff\" opacity=\".85\"/>\n        <circle cx=\"115.2\" cy=\"54.4\" r=\"1.1\" fill=\"#ffffff\" opacity=\".85\"/>\n      </g>\n      <path d=\"M74 40 q8-5 17-2 M109 38 q9-3 17 2\" fill=\"none\" stroke=\"#c98d5f\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".75\"/>\n      <path d=\"M100 58 q3.5 4 0 7\" fill=\"none\" stroke=\"#e0a173\" stroke-width=\"2.8\" stroke-linecap=\"round\"/>\n      <path d=\"M83 69 Q100 84 117 69 Q113 88 100 88 Q87 88 83 69 Z\" fill=\"#b94a63\"/>\n      <ellipse cx=\"100\" cy=\"83.5\" rx=\"7.5\" ry=\"4\" fill=\"#f28ba8\"/>\n      <path d=\"M83 69 Q100 84 117 69\" fill=\"none\" stroke=\"#a83a5c\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n      <ellipse cx=\"68\" cy=\"66\" rx=\"11\" ry=\"8\" fill=\"#fda4af\" opacity=\".65\"/>\n      <ellipse cx=\"132\" cy=\"66\" rx=\"11\" ry=\"8\" fill=\"#fda4af\" opacity=\".65\"/>\n    </g>\n  </g></g>\n</svg>"}, {"id": "cavall", "name": "el cavall", "bubble": "Hi, hi, hi!", "sound": "cavall", "real": null, "cls": "toy", "style": "background:linear-gradient(180deg,#fef3c7,#fde68a)", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"100\" cy=\"184\" rx=\"70\" ry=\"9\" fill=\"rgba(20,83,45,.15)\"/>\n  <path d=\"M40 156 Q104 180 170 150\" fill=\"none\" stroke=\"#c98d4e\" stroke-width=\"9\" stroke-linecap=\"round\"/>\n  <path d=\"M64 130 L54 158 M136 130 L148 154\" stroke=\"#d9a05b\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n  <g class=\"idle-rock\"><g class=\"act-horse\">\n    <path d=\"M156 80 Q184 94 178 130 Q168 110 152 106 Q148 90 156 80 Z\" fill=\"#6b4429\"/>\n    <rect x=\"130\" y=\"124\" width=\"21\" height=\"42\" rx=\"10\" fill=\"#fff7ea\" stroke=\"#e2d2bd\" stroke-width=\"3\"/>\n    <path d=\"M130 152 h21 v6 a10 10 0 0 1 -21 0 Z\" fill=\"#7c4a2d\"/>\n    <path d=\"M136 134 l9 9 M145 134 l-9 9\" stroke=\"#0e7490\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <ellipse cx=\"108\" cy=\"102\" rx=\"57\" ry=\"41\" fill=\"#fff7ea\" stroke=\"#e2d2bd\" stroke-width=\"3\"/>\n    <g class=\"horse-leg\">\n      <rect x=\"56\" y=\"122\" width=\"21\" height=\"44\" rx=\"10\" fill=\"#fff7ea\" stroke=\"#e2d2bd\" stroke-width=\"3\"/>\n      <path d=\"M56 152 h21 v6 a10 10 0 0 1 -21 0 Z\" fill=\"#7c4a2d\"/>\n      <path d=\"M62 132 l9 9 M71 132 l-9 9\" stroke=\"#0e7490\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    </g>\n    <path d=\"M92 66 Q128 54 142 80 Q150 108 126 118 Q96 124 85 98 Q79 74 92 66 Z\" fill=\"#0e7490\"/>\n    <ellipse cx=\"113\" cy=\"88\" rx=\"25\" ry=\"18\" fill=\"#fde68a\" transform=\"rotate(-12 113 88)\"/>\n    <g fill=\"#0e7490\"><circle cx=\"100\" cy=\"82\" r=\"4.5\"/><circle cx=\"116\" cy=\"78\" r=\"4.5\"/><circle cx=\"128\" cy=\"90\" r=\"4.5\"/><circle cx=\"108\" cy=\"96\" r=\"4.5\"/><circle cx=\"94\" cy=\"94\" r=\"4\"/></g>\n    <g fill=\"#6b4429\">\n      <ellipse cx=\"86\" cy=\"52\" rx=\"10\" ry=\"17\" transform=\"rotate(28 86 52)\"/>\n      <ellipse cx=\"72\" cy=\"44\" rx=\"10\" ry=\"17\" transform=\"rotate(18 72 44)\"/>\n      <ellipse cx=\"58\" cy=\"40\" rx=\"9\" ry=\"15\" transform=\"rotate(6 58 40)\"/>\n    </g>\n    <path d=\"M74 74 Q50 56 38 76 Q28 104 52 118 Q78 124 90 100 Q94 80 74 74 Z\" fill=\"#fff7ea\"/>\n    <g class=\"horse-head\">\n      <path d=\"M52 44 Q44 26 58 24 Q68 30 64 46 Z\" fill=\"#fff7ea\" stroke=\"#e2d2bd\" stroke-width=\"3\"/>\n      <path d=\"M54 42 Q50 32 57 30 Q62 34 60 44 Z\" fill=\"#fda4af\"/>\n      <ellipse cx=\"46\" cy=\"74\" rx=\"31\" ry=\"24\" fill=\"#fff7ea\" stroke=\"#e2d2bd\" stroke-width=\"3\" transform=\"rotate(-26 46 74)\"/>\n      <ellipse cx=\"27\" cy=\"90\" rx=\"17\" ry=\"13\" fill=\"#ffeedd\" transform=\"rotate(-26 27 90)\"/>\n      <path d=\"M40 46 Q58 34 66 48 Q54 52 46 58 Q38 54 40 46 Z\" fill=\"#6b4429\"/>\n      <path d=\"M30 66 Q48 82 66 88\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      <path d=\"M58 50 Q66 68 64 88\" fill=\"none\" stroke=\"#0e7490\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      <circle cx=\"50\" cy=\"64\" r=\"5\" fill=\"#1f2937\"/><circle cx=\"52\" cy=\"62\" r=\"1.8\" fill=\"#fff\"/>\n      <circle cx=\"22\" cy=\"88\" r=\"3\" fill=\"#92400e\"/>\n      <path d=\"M18 98 Q28 106 38 100\" fill=\"none\" stroke=\"#92400e\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>\n      <circle cx=\"40\" cy=\"84\" r=\"6.5\" fill=\"#fda4af\" opacity=\".75\"/>\n    </g>\n    <rect x=\"74\" y=\"82\" width=\"26\" height=\"10\" rx=\"5\" fill=\"#d9a05b\" transform=\"rotate(16 87 87)\"/>\n  </g></g>\n  <path d=\"M24 170 Q100 194 180 162\" fill=\"none\" stroke=\"#e0aa63\" stroke-width=\"11\" stroke-linecap=\"round\"/>\n</svg>"}, {"id": "minnie", "name": "Minnie", "bubble": "Hola!", "sound": "minnie", "real": null, "cls": "toy", "style": "background:linear-gradient(180deg,#fce7f3,#fbcfe8)", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"100\" cy=\"184\" rx=\"70\" ry=\"9\" fill=\"rgba(20,83,45,.15)\"/>\n  <path class=\"float-a\" d=\"M30 44 c-6-10-24-4-24 8 c0 10 12 16 24 26 c12-10 24-16 24-26 c0-12-18-18-24-8 Z\" fill=\"#f472b6\" transform=\"translate(2,6) scale(.72)\"/>\n  <path class=\"float-b\" d=\"M172 108 l4.5 10 11 1.5 -8 7.5 2 11 -9.5-5.5 -9.5 5.5 2-11 -8-7.5 11-1.5 Z\" fill=\"#facc15\"/>\n  <g class=\"idle-sway\"><g class=\"act-dance\">\n    <rect x=\"76\" y=\"146\" width=\"20\" height=\"30\" rx=\"10\" fill=\"#f9a8d4\"/>\n    <rect x=\"104\" y=\"146\" width=\"20\" height=\"30\" rx=\"10\" fill=\"#f9a8d4\"/>\n    <ellipse cx=\"84\" cy=\"180\" rx=\"16\" ry=\"9\" fill=\"#ec4899\"/>\n    <ellipse cx=\"116\" cy=\"180\" rx=\"16\" ry=\"9\" fill=\"#ec4899\"/>\n    <g class=\"minnie-arm-l\">\n      <path d=\"M70 112 Q44 120 34 140\" fill=\"none\" stroke=\"#f9a8d4\" stroke-width=\"21\" stroke-linecap=\"round\"/>\n      <circle cx=\"32\" cy=\"144\" r=\"15\" fill=\"#fff\" stroke=\"#e5e7eb\" stroke-width=\"3\"/>\n      <path d=\"M24 134 v10 M34 132 v11\" stroke=\"#9ca3af\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    </g>\n    <ellipse cx=\"100\" cy=\"128\" rx=\"39\" ry=\"37\" fill=\"#fbcfe8\" stroke=\"#f472b6\" stroke-width=\"3\"/>\n    <ellipse cx=\"100\" cy=\"138\" rx=\"23\" ry=\"24\" fill=\"#fdf2f8\"/>\n    <g class=\"minnie-arm-r\">\n      <path d=\"M130 110 Q154 94 160 66\" fill=\"none\" stroke=\"#f9a8d4\" stroke-width=\"21\" stroke-linecap=\"round\"/>\n      <circle cx=\"162\" cy=\"58\" r=\"16\" fill=\"#fff\" stroke=\"#e5e7eb\" stroke-width=\"3\"/>\n      <path d=\"M154 46 v12 M164 44 v13 M173 50 v10\" stroke=\"#9ca3af\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    </g>\n    <g class=\"minnie-head\">\n      <circle cx=\"57\" cy=\"47\" r=\"25\" fill=\"#1f2937\"/>\n      <circle cx=\"143\" cy=\"47\" r=\"25\" fill=\"#1f2937\"/>\n      <circle cx=\"100\" cy=\"77\" r=\"43\" fill=\"#1f2937\"/>\n      <ellipse cx=\"83\" cy=\"63\" rx=\"19\" ry=\"17\" fill=\"#ffe3c2\"/>\n      <ellipse cx=\"117\" cy=\"63\" rx=\"19\" ry=\"17\" fill=\"#ffe3c2\"/>\n      <ellipse cx=\"100\" cy=\"88\" rx=\"34\" ry=\"29\" fill=\"#ffe3c2\"/>\n      <g class=\"minnie-bow\">\n        <ellipse cx=\"74\" cy=\"29\" rx=\"25\" ry=\"16\" fill=\"#f472b6\" stroke=\"#db2777\" stroke-width=\"3\" transform=\"rotate(-24 74 29)\"/>\n        <ellipse cx=\"126\" cy=\"29\" rx=\"25\" ry=\"16\" fill=\"#f472b6\" stroke=\"#db2777\" stroke-width=\"3\" transform=\"rotate(24 126 29)\"/>\n        <g fill=\"#fff\"><circle cx=\"66\" cy=\"25\" r=\"4\"/><circle cx=\"82\" cy=\"34\" r=\"4\"/><circle cx=\"134\" cy=\"25\" r=\"4\"/><circle cx=\"118\" cy=\"34\" r=\"4\"/></g>\n        <circle cx=\"100\" cy=\"33\" r=\"12\" fill=\"#ec4899\" stroke=\"#db2777\" stroke-width=\"3\"/>\n      </g>\n      <ellipse cx=\"86\" cy=\"75\" rx=\"8.5\" ry=\"13\" fill=\"#fff\"/>\n      <ellipse cx=\"114\" cy=\"75\" rx=\"8.5\" ry=\"13\" fill=\"#fff\"/>\n      <circle cx=\"87\" cy=\"80\" r=\"4.6\" fill=\"#1f2937\"/><circle cx=\"113\" cy=\"80\" r=\"4.6\" fill=\"#1f2937\"/>\n      <path d=\"M76 64 l-7-5 M79 60 l-5-7 M124 64 l7-5 M121 60 l5-7\" stroke=\"#1f2937\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>\n      <ellipse cx=\"100\" cy=\"99\" rx=\"21\" ry=\"15\" fill=\"#fff1dd\"/>\n      <ellipse cx=\"100\" cy=\"91\" rx=\"11.5\" ry=\"8.5\" fill=\"#1f2937\"/>\n      <path d=\"M82 104 Q100 120 118 104 Q112 122 100 122 Q88 122 82 104 Z\" fill=\"#be123c\"/>\n      <ellipse cx=\"100\" cy=\"116\" rx=\"9\" ry=\"5.5\" fill=\"#f472b6\"/>\n      <circle cx=\"68\" cy=\"94\" r=\"7.5\" fill=\"#fda4af\" opacity=\".8\"/>\n      <circle cx=\"132\" cy=\"94\" r=\"7.5\" fill=\"#fda4af\" opacity=\".8\"/>\n    </g>\n  </g></g>\n</svg>"}, {"id": "tambor", "name": "el tambor", "bubble": "Rataplà!", "sound": "tambor", "real": null, "cls": "toy", "style": "background:linear-gradient(180deg,#dcfce7,#bbf7d0)", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"100\" cy=\"184\" rx=\"70\" ry=\"9\" fill=\"rgba(20,83,45,.15)\"/>\n  <text class=\"note-a\" x=\"18\" y=\"52\" font-size=\"34\" font-weight=\"800\" fill=\"#db2777\">&#9834;</text>\n  <text class=\"note-b\" x=\"158\" y=\"46\" font-size=\"30\" font-weight=\"800\" fill=\"#2563eb\">&#9835;</text>\n  <text class=\"note-c\" x=\"166\" y=\"96\" font-size=\"26\" font-weight=\"800\" fill=\"#f97316\">&#9834;</text>\n  <g class=\"idle-sticks\">\n    <g class=\"stick-l\">\n      <path d=\"M46 30 L84 70\" stroke=\"#d9a05b\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n      <circle cx=\"88\" cy=\"74\" r=\"10\" fill=\"#f59e0b\" stroke=\"#b45309\" stroke-width=\"3\"/>\n    </g>\n    <g class=\"stick-r\">\n      <path d=\"M154 30 L116 70\" stroke=\"#d9a05b\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n      <circle cx=\"112\" cy=\"74\" r=\"10\" fill=\"#f59e0b\" stroke=\"#b45309\" stroke-width=\"3\"/>\n    </g>\n  </g>\n  <g class=\"act-drum\">\n    <path d=\"M34 82 L34 138 Q100 162 166 138 L166 82 Q100 106 34 82 Z\" fill=\"#a3e635\" stroke=\"#65a30d\" stroke-width=\"3\"/>\n    <path d=\"M34 96 Q100 120 166 96 L166 109 Q100 133 34 109 Z\" fill=\"#2563eb\"/>\n    <path d=\"M34 132 Q100 156 166 132 L166 140 Q100 164 34 140 Z\" fill=\"#dc2626\"/>\n    <g stroke=\"#fff\" stroke-width=\"8\" stroke-linecap=\"round\"><path d=\"M48 94 v48\"/><path d=\"M152 94 v48\"/></g>\n    <g fill=\"#fff\" stroke=\"#2563eb\" stroke-width=\"3\"><circle cx=\"48\" cy=\"92\" r=\"8\"/><circle cx=\"152\" cy=\"92\" r=\"8\"/><circle cx=\"48\" cy=\"146\" r=\"8\"/><circle cx=\"152\" cy=\"146\" r=\"8\"/></g>\n    <g>\n      <ellipse cx=\"96\" cy=\"128\" rx=\"23\" ry=\"17\" fill=\"#9ca3af\"/>\n      <rect x=\"82\" y=\"138\" width=\"9\" height=\"12\" rx=\"4\" fill=\"#9ca3af\"/>\n      <rect x=\"104\" y=\"138\" width=\"9\" height=\"12\" rx=\"4\" fill=\"#9ca3af\"/>\n      <circle cx=\"116\" cy=\"120\" r=\"14\" fill=\"#9ca3af\"/>\n      <ellipse cx=\"106\" cy=\"121\" rx=\"12\" ry=\"14\" fill=\"#6b7280\"/>\n      <ellipse cx=\"106\" cy=\"122\" rx=\"7\" ry=\"9\" fill=\"#fda4af\"/>\n      <path d=\"M128 124 Q138 132 132 144\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n      <circle cx=\"120\" cy=\"117\" r=\"3\" fill=\"#1f2937\"/>\n      <circle cx=\"112\" cy=\"130\" r=\"4.5\" fill=\"#fda4af\"/>\n    </g>\n    <ellipse cx=\"100\" cy=\"80\" rx=\"66\" ry=\"21\" fill=\"#fff7ed\" stroke=\"#dc2626\" stroke-width=\"8\"/>\n    <ellipse class=\"drum-skin\" cx=\"100\" cy=\"80\" rx=\"48\" ry=\"14\" fill=\"#ffedd5\"/>\n    <ellipse class=\"drum-ring\" cx=\"100\" cy=\"80\" rx=\"30\" ry=\"9\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"4\"/>\n  </g>\n</svg>"}, {"id": "moto", "name": "la moto verda", "bubble": "Brum, brum!", "sound": "moto", "real": null, "cls": "toy", "style": "background:linear-gradient(180deg,#ccfbf1,#99f6e4)", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"100\" cy=\"184\" rx=\"70\" ry=\"9\" fill=\"rgba(20,83,45,.15)\"/>\n  <g fill=\"#e0f2fe\"><circle class=\"puff-a\" cx=\"176\" cy=\"150\" r=\"10\"/><circle class=\"puff-b\" cx=\"186\" cy=\"138\" r=\"8\"/><circle class=\"puff-c\" cx=\"172\" cy=\"128\" r=\"6\"/></g>\n  <g class=\"idle-bob\"><g class=\"act-drive\">\n    <circle cx=\"150\" cy=\"158\" r=\"25\" fill=\"#374151\"/>\n    <g class=\"wheel-spin\"><g stroke=\"#9ca3af\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M150 140 v36 M132 158 h36 M137 145 l26 26 M163 145 l-26 26\"/></g></g>\n    <circle cx=\"150\" cy=\"158\" r=\"10\" fill=\"#e5e7eb\"/>\n    <circle cx=\"46\" cy=\"158\" r=\"25\" fill=\"#374151\"/>\n    <g class=\"wheel-spin\"><g stroke=\"#9ca3af\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M46 140 v36 M28 158 h36 M33 145 l26 26 M59 145 l-26 26\"/></g></g>\n    <circle cx=\"46\" cy=\"158\" r=\"10\" fill=\"#e5e7eb\"/>\n    <path d=\"M102 94 Q156 82 166 116 Q172 150 140 157 L104 157 Q90 122 102 94 Z\" fill=\"#5eead4\" stroke=\"#0d9488\" stroke-width=\"3\"/>\n    <circle cx=\"134\" cy=\"124\" r=\"15\" fill=\"#ccfbf1\" opacity=\".85\"/>\n    <path d=\"M56 144 L112 144 L106 158 L60 158 Z\" fill=\"#14b8a6\"/>\n    <path d=\"M60 60 Q38 76 40 114 Q42 146 58 155 L78 155 Q66 104 80 70 Q72 55 60 60 Z\" fill=\"#2dd4bf\" stroke=\"#0d9488\" stroke-width=\"3\"/>\n    <path d=\"M20 150 Q46 126 74 150\" fill=\"none\" stroke=\"#14b8a6\" stroke-width=\"12\" stroke-linecap=\"round\"/>\n    <path d=\"M94 88 Q128 74 154 88 Q157 101 141 103 L104 103 Q90 97 94 88 Z\" fill=\"#b45309\"/>\n    <path d=\"M70 68 L84 46\" stroke=\"#6b7280\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n    <path d=\"M64 44 Q84 36 104 42\" fill=\"none\" stroke=\"#6b7280\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n    <rect x=\"92\" y=\"36\" width=\"24\" height=\"11\" rx=\"5.5\" fill=\"#92400e\" transform=\"rotate(8 104 41)\"/>\n    <g class=\"mirror-wiggle\">\n      <path d=\"M72 44 L60 28\" stroke=\"#6b7280\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      <ellipse cx=\"56\" cy=\"24\" rx=\"11\" ry=\"14\" fill=\"#9ca3af\" transform=\"rotate(-18 56 24)\"/>\n      <ellipse cx=\"54\" cy=\"22\" rx=\"6\" ry=\"9\" fill=\"#e0f2fe\" transform=\"rotate(-18 54 22)\"/>\n      <path d=\"M92 40 L98 22\" stroke=\"#6b7280\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      <ellipse cx=\"100\" cy=\"17\" rx=\"11\" ry=\"13\" fill=\"#9ca3af\" transform=\"rotate(14 100 17)\"/>\n      <ellipse cx=\"98\" cy=\"15\" rx=\"6\" ry=\"8\" fill=\"#e0f2fe\" transform=\"rotate(14 98 15)\"/>\n    </g>\n    <circle cx=\"52\" cy=\"84\" r=\"14\" fill=\"#fef9c3\" stroke=\"#6b7280\" stroke-width=\"4\"/>\n    <circle cx=\"52\" cy=\"84\" r=\"6\" fill=\"#fde047\"/>\n    <rect x=\"150\" y=\"160\" width=\"26\" height=\"9\" rx=\"4.5\" fill=\"#9ca3af\"/>\n    <circle cx=\"178\" cy=\"174\" r=\"10\" fill=\"#374151\"/><circle cx=\"178\" cy=\"174\" r=\"4.5\" fill=\"#e5e7eb\"/>\n  </g></g>\n</svg>"}, {"id": "alpaca-paca", "name": "la alpaca Paca", "bubble": "Que suau!", "sound": "alpaca-paca", "real": null, "cls": "toy", "style": "background:linear-gradient(180deg,#fef9c3,#fde68a)", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"100\" cy=\"184\" rx=\"70\" ry=\"9\" fill=\"rgba(20,83,45,.15)\"/>\n  <g class=\"idle-sway\"><g class=\"act-hop\">\n    <circle cx=\"150\" cy=\"110\" r=\"17\" fill=\"#e7d8c3\"/>\n    <rect x=\"70\" y=\"146\" width=\"17\" height=\"30\" rx=\"8\" fill=\"#e7d8c3\"/>\n    <rect x=\"112\" y=\"146\" width=\"17\" height=\"30\" rx=\"8\" fill=\"#e7d8c3\"/>\n    <path d=\"M70 168 h17 v4 a8 8 0 0 1 -17 0 Z M112 168 h17 v4 a8 8 0 0 1 -17 0 Z\" fill=\"#374151\"/>\n    <g fill=\"#e7d8c3\">\n      <circle cx=\"58\" cy=\"122\" r=\"24\"/><circle cx=\"82\" cy=\"134\" r=\"27\"/><circle cx=\"112\" cy=\"136\" r=\"27\"/>\n      <circle cx=\"138\" cy=\"124\" r=\"24\"/><circle cx=\"100\" cy=\"114\" r=\"30\"/><circle cx=\"72\" cy=\"106\" r=\"22\"/><circle cx=\"128\" cy=\"106\" r=\"22\"/>\n    </g>\n    <g fill=\"none\" stroke=\"#cbb694\" stroke-width=\"4\" stroke-linecap=\"round\">\n      <path d=\"M66 122 q8 7 16 0 M96 140 q8 7 16 0 M120 118 q8 7 16 0\"/>\n    </g>\n    <rect x=\"81\" y=\"58\" width=\"38\" height=\"72\" rx=\"19\" fill=\"#efe0ca\" stroke=\"#d8c3a5\" stroke-width=\"3\"/>\n    <g fill=\"#e7d8c3\"><circle cx=\"80\" cy=\"84\" r=\"15\"/><circle cx=\"120\" cy=\"84\" r=\"15\"/><circle cx=\"79\" cy=\"108\" r=\"14\"/><circle cx=\"121\" cy=\"108\" r=\"14\"/></g>\n    <g class=\"paca-head\">\n      <ellipse cx=\"63\" cy=\"48\" rx=\"10\" ry=\"20\" fill=\"#e7d8c3\" transform=\"rotate(-34 63 48)\"/>\n      <ellipse cx=\"137\" cy=\"48\" rx=\"10\" ry=\"20\" fill=\"#e7d8c3\" transform=\"rotate(34 137 48)\"/>\n      <ellipse cx=\"64\" cy=\"50\" rx=\"5\" ry=\"12\" fill=\"#fda4af\" transform=\"rotate(-34 64 50)\"/>\n      <ellipse cx=\"136\" cy=\"50\" rx=\"5\" ry=\"12\" fill=\"#fda4af\" transform=\"rotate(34 136 50)\"/>\n      <ellipse cx=\"100\" cy=\"68\" rx=\"31\" ry=\"35\" fill=\"#fffaf0\" stroke=\"#e8dcc8\" stroke-width=\"3\"/>\n      <g fill=\"#f3e8d8\"><circle cx=\"76\" cy=\"40\" r=\"16\"/><circle cx=\"100\" cy=\"32\" r=\"18\"/><circle cx=\"124\" cy=\"40\" r=\"16\"/></g>\n      <g class=\"eyes\">\n        <circle cx=\"87\" cy=\"66\" r=\"7\" fill=\"#1f2937\"/><circle cx=\"113\" cy=\"66\" r=\"7\" fill=\"#1f2937\"/>\n        <circle cx=\"89.5\" cy=\"63\" r=\"2.4\" fill=\"#fff\"/><circle cx=\"115.5\" cy=\"63\" r=\"2.4\" fill=\"#fff\"/>\n      </g>\n      <path d=\"M78 58 l-7-4 M80 54 l-5-6 M122 58 l7-4 M120 54 l5-6\" stroke=\"#1f2937\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>\n      <ellipse cx=\"100\" cy=\"88\" rx=\"17\" ry=\"13\" fill=\"#ffeedd\"/>\n      <path d=\"M94 84 q6-4 12 0 M100 84 v5 M100 89 q-6 6-12 2 M100 89 q6 6 12 2\" fill=\"none\" stroke=\"#92400e\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>\n      <circle cx=\"73\" cy=\"82\" r=\"7.5\" fill=\"#fda4af\" opacity=\".8\"/>\n      <circle cx=\"127\" cy=\"82\" r=\"7.5\" fill=\"#fda4af\" opacity=\".8\"/>\n      <g transform=\"translate(126,26) rotate(18)\">\n        <ellipse cx=\"-11\" cy=\"0\" rx=\"12\" ry=\"8\" fill=\"#f472b6\"/>\n        <ellipse cx=\"11\" cy=\"0\" rx=\"12\" ry=\"8\" fill=\"#f472b6\"/>\n        <circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#ec4899\"/>\n      </g>\n    </g>\n  </g></g>\n</svg>"}, {"id": "bicicleta", "name": "la bicicleta", "bubble": "Ring, ring!", "sound": "bicicleta", "real": null, "cls": "toy", "style": "background:linear-gradient(180deg,#fce7f3,#fbcfe8)", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"100\" cy=\"184\" rx=\"70\" ry=\"9\" fill=\"rgba(20,83,45,.15)\"/>\n  <g class=\"idle-roll\"><g class=\"act-drive\">\n    <circle cx=\"62\" cy=\"148\" r=\"25\" fill=\"#78716c\" opacity=\".55\"/>\n    <circle cx=\"62\" cy=\"148\" r=\"14\" fill=\"#e7e5e4\" opacity=\".8\"/>\n    <circle cx=\"140\" cy=\"148\" r=\"23\" fill=\"#78716c\" opacity=\".55\"/>\n    <circle cx=\"140\" cy=\"148\" r=\"13\" fill=\"#e7e5e4\" opacity=\".8\"/>\n    <path d=\"M52 156 L102 110 L148 156\" fill=\"none\" stroke=\"#f9a8d4\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <path d=\"M74 104 L126 100\" stroke=\"#fbcfe8\" stroke-width=\"13\" stroke-linecap=\"round\"/>\n    <path d=\"M74 104 L60 140\" stroke=\"#f9a8d4\" stroke-width=\"12\" stroke-linecap=\"round\"/>\n    <circle cx=\"46\" cy=\"160\" r=\"29\" fill=\"#57534e\"/>\n    <g class=\"wheel-spin\"><g stroke=\"#d6d3d1\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M46 142 v36 M28 160 h36 M33 147 l26 26 M59 147 l-26 26\"/></g></g>\n    <circle cx=\"46\" cy=\"160\" r=\"17\" fill=\"#f5f5f4\"/><circle cx=\"46\" cy=\"160\" r=\"6\" fill=\"#a8a29e\"/>\n    <circle cx=\"154\" cy=\"160\" r=\"29\" fill=\"#57534e\"/>\n    <g class=\"wheel-spin\"><g stroke=\"#d6d3d1\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M154 142 v36 M136 160 h36 M141 147 l26 26 M167 147 l-26 26\"/></g></g>\n    <circle cx=\"154\" cy=\"160\" r=\"17\" fill=\"#f5f5f4\"/><circle cx=\"154\" cy=\"160\" r=\"6\" fill=\"#a8a29e\"/>\n    <ellipse cx=\"70\" cy=\"97\" rx=\"31\" ry=\"13\" fill=\"#6b7280\" transform=\"rotate(-5 70 97)\"/>\n    <path d=\"M126 100 L138 64\" stroke=\"#e5e7eb\" stroke-width=\"13\" stroke-linecap=\"round\"/>\n    <circle cx=\"139\" cy=\"60\" r=\"14\" fill=\"none\" stroke=\"#f9fafb\" stroke-width=\"8\"/>\n    <g class=\"handle-wiggle\">\n      <path d=\"M108 50 Q138 38 168 52\" fill=\"none\" stroke=\"#6b7280\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n      <rect x=\"96\" y=\"42\" width=\"26\" height=\"13\" rx=\"6.5\" fill=\"#78716c\" transform=\"rotate(-16 109 48)\"/>\n      <rect x=\"156\" y=\"44\" width=\"26\" height=\"13\" rx=\"6.5\" fill=\"#78716c\" transform=\"rotate(18 169 50)\"/>\n      <circle cx=\"124\" cy=\"44\" r=\"8\" fill=\"#facc15\" stroke=\"#ca8a04\" stroke-width=\"3\"/>\n    </g>\n    <g class=\"bell-ring\" fill=\"none\" stroke=\"#f97316\" stroke-width=\"4\" stroke-linecap=\"round\">\n      <path d=\"M106 30 q-8 12 0 24 M142 30 q8 12 0 24\"/>\n    </g>\n  </g></g>\n</svg>"}, {"id": "peces", "name": "les peces", "bubble": "A construir!", "sound": "peces", "real": null, "cls": "toy", "style": "background:linear-gradient(180deg,#dbeafe,#bfdbfe)", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"100\" cy=\"184\" rx=\"70\" ry=\"9\" fill=\"rgba(20,83,45,.15)\"/>\n  <g class=\"blk-side-l\"><rect x=\"12\" y=\"148\" width=\"38\" height=\"30\" rx=\"7\" fill=\"#a855f7\" transform=\"rotate(-8 31 163)\"/><circle cx=\"31\" cy=\"163\" r=\"8\" fill=\"#e9d5ff\"/></g>\n  <g class=\"blk-side-r\"><rect x=\"150\" y=\"148\" width=\"38\" height=\"30\" rx=\"7\" fill=\"#f97316\" transform=\"rotate(8 169 163)\"/><path d=\"M169 154 l3.5 7 7.5 1 -5.5 5 1.5 7.5 -7-4 -7 4 1.5-7.5 -5.5-5 7.5-1 Z\" fill=\"#ffedd5\"/></g>\n  <g class=\"blk-1\">\n    <rect x=\"44\" y=\"138\" width=\"112\" height=\"40\" rx=\"8\" fill=\"#3b82f6\"/>\n    <g fill=\"#60a5fa\"><rect x=\"56\" y=\"127\" width=\"24\" height=\"13\" rx=\"5\"/><rect x=\"88\" y=\"127\" width=\"24\" height=\"13\" rx=\"5\"/><rect x=\"120\" y=\"127\" width=\"24\" height=\"13\" rx=\"5\"/></g>\n    <text x=\"100\" y=\"169\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"800\" fill=\"#dbeafe\">C</text>\n  </g>\n  <g class=\"blk-2\">\n    <rect x=\"56\" y=\"100\" width=\"88\" height=\"38\" rx=\"8\" fill=\"#ef4444\"/>\n    <g fill=\"#f87171\"><rect x=\"68\" y=\"89\" width=\"24\" height=\"13\" rx=\"5\"/><rect x=\"108\" y=\"89\" width=\"24\" height=\"13\" rx=\"5\"/></g>\n    <circle cx=\"86\" cy=\"116\" r=\"4\" fill=\"#fff\"/><circle cx=\"114\" cy=\"116\" r=\"4\" fill=\"#fff\"/>\n    <path d=\"M88 126 Q100 135 112 126\" fill=\"none\" stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n  </g>\n  <g class=\"blk-3\">\n    <rect x=\"68\" y=\"64\" width=\"64\" height=\"36\" rx=\"8\" fill=\"#facc15\"/>\n    <g fill=\"#fde047\"><rect x=\"80\" y=\"53\" width=\"22\" height=\"13\" rx=\"5\"/><rect x=\"108\" y=\"53\" width=\"22\" height=\"13\" rx=\"5\"/></g>\n    <text x=\"100\" y=\"91\" text-anchor=\"middle\" font-size=\"24\" font-weight=\"800\" fill=\"#fef9c3\">B</text>\n  </g>\n  <g class=\"idle-bob\"><g class=\"blk-4\">\n    <rect x=\"80\" y=\"24\" width=\"40\" height=\"34\" rx=\"8\" fill=\"#22c55e\"/>\n    <rect x=\"90\" y=\"13\" width=\"20\" height=\"13\" rx=\"5\" fill=\"#4ade80\"/>\n    <text x=\"100\" y=\"50\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"800\" fill=\"#dcfce7\">A</text>\n  </g></g>\n  <path class=\"float-a\" d=\"M34 60 l3.5 8 8.5 1 -6 6 1.5 8.5 -7.5-4 -7.5 4 1.5-8.5 -6-6 8.5-1 Z\" fill=\"#facc15\"/>\n  <path class=\"float-b\" d=\"M166 44 l3.5 8 8.5 1 -6 6 1.5 8.5 -7.5-4 -7.5 4 1.5-8.5 -6-6 8.5-1 Z\" fill=\"#f472b6\"/>\n</svg>"}, {"id": "sillo", "name": "el silló d'unicorns", "bubble": "Unicorns!", "sound": "sillo", "real": null, "cls": "toy", "style": "background:linear-gradient(180deg,#fdf2f8,#fce7f3)", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"100\" cy=\"184\" rx=\"70\" ry=\"9\" fill=\"rgba(20,83,45,.15)\"/>\n  <path class=\"float-a\" d=\"M28 52 l3.5 8 8.5 1 -6 6 1.5 8.5 -7.5-4 -7.5 4 1.5-8.5 -6-6 8.5-1 Z\" fill=\"#facc15\"/>\n  <path class=\"float-b\" d=\"M168 40 l3.5 8 8.5 1 -6 6 1.5 8.5 -7.5-4 -7.5 4 1.5-8.5 -6-6 8.5-1 Z\" fill=\"#f472b6\"/>\n  <g class=\"idle-breathe\"><g class=\"act-squash\">\n    <path d=\"M36 152 L36 86 Q36 32 100 32 Q164 32 164 86 L164 152 Q100 166 36 152 Z\" fill=\"#f9a8d4\" stroke=\"#ec4899\" stroke-width=\"3\"/>\n    <path d=\"M52 140 L52 88 Q52 48 100 48 Q148 48 148 88 L148 140 Q100 150 52 140 Z\" fill=\"#fce7f3\"/>\n    <g fill=\"none\" stroke-width=\"5\" stroke-linecap=\"round\">\n      <path d=\"M58 66 a12 12 0 0 1 24 0\" stroke=\"#f87171\"/>\n      <path d=\"M62 66 a8 8 0 0 1 16 0\" stroke=\"#facc15\"/>\n      <path d=\"M120 60 a12 12 0 0 1 24 0\" stroke=\"#60a5fa\"/>\n      <path d=\"M124 60 a8 8 0 0 1 16 0\" stroke=\"#4ade80\"/>\n    </g>\n    <g class=\"unicorn-pop\">\n      <path d=\"M76 78 Q62 100 74 122 Q84 104 84 88 Z\" fill=\"#f472b6\"/>\n      <path d=\"M124 78 Q138 100 126 122 Q116 104 116 88 Z\" fill=\"#60a5fa\"/>\n      <ellipse cx=\"100\" cy=\"96\" rx=\"25\" ry=\"29\" fill=\"#fff\"/>\n      <path d=\"M100 44 L108 68 L92 68 Z\" fill=\"#facc15\" stroke=\"#ca8a04\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n      <path d=\"M80 70 Q72 54 84 52 Q90 60 88 72 Z M120 70 Q128 54 116 52 Q110 60 112 72 Z\" fill=\"#fff\"/>\n      <path d=\"M82 68 Q78 58 84 56 Q87 61 86 68 Z M118 68 Q122 58 116 56 Q113 61 114 68 Z\" fill=\"#fda4af\"/>\n      <path d=\"M84 74 Q100 62 116 74 Q112 62 100 60 Q88 62 84 74 Z\" fill=\"#a78bfa\"/>\n      <path d=\"M84 92 q6-6 12 0 M104 92 q6-6 12 0\" fill=\"none\" stroke=\"#1f2937\" stroke-width=\"3.6\" stroke-linecap=\"round\"/>\n      <ellipse cx=\"100\" cy=\"110\" rx=\"15\" ry=\"11\" fill=\"#fce7f3\"/>\n      <circle cx=\"94\" cy=\"109\" r=\"2.6\" fill=\"#db2777\"/><circle cx=\"106\" cy=\"109\" r=\"2.6\" fill=\"#db2777\"/>\n      <path d=\"M92 116 Q100 122 108 116\" fill=\"none\" stroke=\"#db2777\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>\n      <circle cx=\"79\" cy=\"104\" r=\"6.5\" fill=\"#fda4af\"/><circle cx=\"121\" cy=\"104\" r=\"6.5\" fill=\"#fda4af\"/>\n    </g>\n    <rect x=\"20\" y=\"104\" width=\"44\" height=\"60\" rx=\"21\" fill=\"#f472b6\" stroke=\"#db2777\" stroke-width=\"3\"/>\n    <rect x=\"136\" y=\"104\" width=\"44\" height=\"60\" rx=\"21\" fill=\"#f472b6\" stroke=\"#db2777\" stroke-width=\"3\"/>\n    <rect x=\"56\" y=\"122\" width=\"88\" height=\"36\" rx=\"17\" fill=\"#fdf2f8\" stroke=\"#f9a8d4\" stroke-width=\"3\"/>\n    <rect x=\"32\" y=\"150\" width=\"136\" height=\"24\" rx=\"12\" fill=\"#f472b6\"/>\n    <g fill=\"#fff\" opacity=\".85\"><circle cx=\"42\" cy=\"122\" r=\"4\"/><circle cx=\"158\" cy=\"122\" r=\"4\"/><circle cx=\"70\" cy=\"162\" r=\"4\"/><circle cx=\"130\" cy=\"162\" r=\"4\"/></g>\n  </g></g>\n</svg>"}, {"id": "carrito", "name": "el carrito", "bubble": "A caminar!", "sound": "carrito", "real": null, "cls": "toy", "style": "background:linear-gradient(180deg,#fef3c7,#fde68a)", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"100\" cy=\"184\" rx=\"70\" ry=\"9\" fill=\"rgba(20,83,45,.15)\"/>\n  <g class=\"act-roll\">\n    <path d=\"M30 160 L34 56 Q36 44 48 46 L60 50 L60 160 Z\" fill=\"#f5d7a1\" stroke=\"#d9a05b\" stroke-width=\"3\"/>\n    <path d=\"M170 160 L166 56 Q164 44 152 46 L140 50 L140 160 Z\" fill=\"#f5d7a1\" stroke=\"#d9a05b\" stroke-width=\"3\"/>\n    <rect x=\"52\" y=\"64\" width=\"96\" height=\"96\" rx=\"15\" fill=\"#fff\" stroke=\"#e5e7eb\" stroke-width=\"3\"/>\n    <path d=\"M62 140 q14-22 30-10 q14 10 28-4 q12-12 24-2\" fill=\"none\" stroke=\"#86d96a\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n    <g class=\"gear-idle\"><g class=\"gear-act\">\n      <circle cx=\"76\" cy=\"112\" r=\"16\" fill=\"#ef4444\" stroke=\"#ef4444\" stroke-width=\"10\" stroke-dasharray=\"8 7\"/>\n      <circle cx=\"76\" cy=\"112\" r=\"8\" fill=\"#fff\"/><circle cx=\"76\" cy=\"112\" r=\"3.5\" fill=\"#b91c1c\"/>\n    </g></g>\n    <g class=\"gear-idle-rev\"><g class=\"gear-act-rev\">\n      <circle cx=\"110\" cy=\"124\" r=\"13\" fill=\"#38bdf8\" stroke=\"#38bdf8\" stroke-width=\"9\" stroke-dasharray=\"7 6\"/>\n      <circle cx=\"110\" cy=\"124\" r=\"6.5\" fill=\"#fff\"/><circle cx=\"110\" cy=\"124\" r=\"3\" fill=\"#0369a1\"/>\n    </g></g>\n    <g class=\"gear-idle\"><g class=\"gear-act\">\n      <circle cx=\"132\" cy=\"102\" r=\"11\" fill=\"#22c55e\" stroke=\"#22c55e\" stroke-width=\"8\" stroke-dasharray=\"6 5.5\"/>\n      <circle cx=\"132\" cy=\"102\" r=\"5.5\" fill=\"#fff\"/><circle cx=\"132\" cy=\"102\" r=\"2.6\" fill=\"#15803d\"/>\n    </g></g>\n    <rect x=\"30\" y=\"36\" width=\"140\" height=\"17\" rx=\"8.5\" fill=\"#06b6d4\"/>\n    <g class=\"dog-wiggle\">\n      <circle cx=\"100\" cy=\"64\" r=\"25\" fill=\"#38bdf8\" stroke=\"#ef4444\" stroke-width=\"7\" stroke-dasharray=\"9 7\"/>\n      <ellipse cx=\"100\" cy=\"67\" rx=\"16\" ry=\"14\" fill=\"#b45309\"/>\n      <ellipse cx=\"86\" cy=\"58\" rx=\"7\" ry=\"11\" fill=\"#92400e\" transform=\"rotate(18 86 58)\"/>\n      <ellipse cx=\"114\" cy=\"58\" rx=\"7\" ry=\"11\" fill=\"#92400e\" transform=\"rotate(-18 114 58)\"/>\n      <circle cx=\"108\" cy=\"63\" r=\"7\" fill=\"#fff\"/>\n      <circle cx=\"93\" cy=\"64\" r=\"3.4\" fill=\"#1f2937\"/><circle cx=\"108\" cy=\"64\" r=\"3.4\" fill=\"#1f2937\"/>\n      <ellipse cx=\"100\" cy=\"74\" rx=\"8\" ry=\"6\" fill=\"#fde68a\"/>\n      <ellipse cx=\"100\" cy=\"71\" rx=\"4.5\" ry=\"3.4\" fill=\"#1f2937\"/>\n    </g>\n    <g class=\"beads-slide\">\n      <path d=\"M60 152 h80\" stroke=\"#d9a05b\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      <circle cx=\"68\" cy=\"152\" r=\"8\" fill=\"#ef4444\"/><circle cx=\"84\" cy=\"152\" r=\"8\" fill=\"#22c55e\"/>\n      <circle cx=\"100\" cy=\"152\" r=\"8\" fill=\"#facc15\"/><circle cx=\"116\" cy=\"152\" r=\"8\" fill=\"#fff\" stroke=\"#e5e7eb\" stroke-width=\"2\"/>\n      <circle cx=\"132\" cy=\"152\" r=\"8\" fill=\"#38bdf8\"/>\n    </g>\n    <circle cx=\"46\" cy=\"168\" r=\"21\" fill=\"#38bdf8\"/>\n    <g class=\"wheel-spin\"><g stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M46 153 v30 M31 168 h30\"/></g></g>\n    <circle cx=\"46\" cy=\"168\" r=\"8\" fill=\"#fff\"/>\n    <circle cx=\"154\" cy=\"168\" r=\"21\" fill=\"#38bdf8\"/>\n    <g class=\"wheel-spin\"><g stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M154 153 v30 M139 168 h30\"/></g></g>\n    <circle cx=\"154\" cy=\"168\" r=\"8\" fill=\"#fff\"/>\n  </g>\n</svg>"}, {"id": "cadira", "name": "la cadira", "bubble": "A seure!", "sound": "cadira", "real": null, "cls": "toy", "style": "background:linear-gradient(180deg,#fef3c7,#fde68a)", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"100\" cy=\"184\" rx=\"70\" ry=\"9\" fill=\"rgba(20,83,45,.15)\"/>\n  <path class=\"float-a\" d=\"M156 44 l3.5 8 8.5 1 -6 6 1.5 8.5 -7.5-4 -7.5 4 1.5-8.5 -6-6 8.5-1 Z\" fill=\"#facc15\"/>\n  <path class=\"float-b\" d=\"M34 78 c-5-8-20-3-20 7 c0 8 10 13 20 21 c10-8 20-13 20-21 c0-10-15-15-20-7 Z\" fill=\"#f472b6\" transform=\"translate(4,2) scale(.8)\"/>\n  <g class=\"idle-rock\"><g class=\"act-hop\">\n    <rect x=\"46\" y=\"34\" width=\"18\" height=\"134\" rx=\"9\" fill=\"#8fd0bd\"/>\n    <rect x=\"136\" y=\"34\" width=\"18\" height=\"134\" rx=\"9\" fill=\"#8fd0bd\"/>\n    <rect x=\"56\" y=\"42\" width=\"88\" height=\"40\" rx=\"10\" fill=\"#e7c08a\" stroke=\"#c98d4e\" stroke-width=\"3\"/>\n    <path d=\"M64 54 q36-8 72 0 M64 70 q36-8 72 0\" fill=\"none\" stroke=\"#d9a05b\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>\n    <circle cx=\"86\" cy=\"60\" r=\"4.4\" fill=\"#5b4636\"/><circle cx=\"114\" cy=\"60\" r=\"4.4\" fill=\"#5b4636\"/>\n    <path d=\"M88 70 Q100 79 112 70\" fill=\"none\" stroke=\"#5b4636\" stroke-width=\"3.6\" stroke-linecap=\"round\"/>\n    <circle cx=\"74\" cy=\"68\" r=\"5.5\" fill=\"#fda4af\"/><circle cx=\"126\" cy=\"68\" r=\"5.5\" fill=\"#fda4af\"/>\n    <path d=\"M44 112 L156 112 L144 134 L56 134 Z\" fill=\"#e7c08a\" stroke=\"#c98d4e\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n    <path d=\"M58 120 q42-6 84 0\" fill=\"none\" stroke=\"#d9a05b\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>\n    <rect x=\"46\" y=\"130\" width=\"18\" height=\"38\" rx=\"8\" fill=\"#8fd0bd\"/>\n    <rect x=\"136\" y=\"130\" width=\"18\" height=\"38\" rx=\"8\" fill=\"#8fd0bd\"/>\n    <path d=\"M64 140 h72\" stroke=\"#6db39c\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n    <g fill=\"#5b8a7a\"><circle cx=\"55\" cy=\"96\" r=\"4\"/><circle cx=\"145\" cy=\"96\" r=\"4\"/><circle cx=\"55\" cy=\"150\" r=\"4\"/><circle cx=\"145\" cy=\"150\" r=\"4\"/></g>\n  </g></g>\n</svg>"}, {"id": "gosset", "name": "el gosset", "bubble": "Guau, guau!", "sound": "gosset", "real": "so-gosset", "cls": "round act-wiggle", "style": "background:#fde68a", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n                <path d=\"M140 150 Q172 142 170 116\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"13\" stroke-linecap=\"round\"/>\n                <ellipse cx=\"100\" cy=\"142\" rx=\"47\" ry=\"42\" fill=\"#f5c877\"/>\n                <ellipse cx=\"100\" cy=\"152\" rx=\"27\" ry=\"29\" fill=\"#fff7e0\"/>\n                <ellipse cx=\"66\" cy=\"182\" rx=\"17\" ry=\"9\" fill=\"#b45309\"/><ellipse cx=\"134\" cy=\"182\" rx=\"17\" ry=\"9\" fill=\"#b45309\"/>\n                <path d=\"M82 138 v34 M118 138 v34\" stroke=\"#d99a4e\" stroke-width=\"7\" stroke-linecap=\"round\"/>\n                <ellipse cx=\"58\" cy=\"84\" rx=\"15\" ry=\"34\" fill=\"#92400e\" transform=\"rotate(14 58 84)\"/>\n                <ellipse cx=\"142\" cy=\"84\" rx=\"15\" ry=\"34\" fill=\"#92400e\" transform=\"rotate(-14 142 84)\"/>\n                <circle cx=\"100\" cy=\"82\" r=\"43\" fill=\"#f5c877\"/>\n                <ellipse cx=\"122\" cy=\"66\" rx=\"19\" ry=\"16\" fill=\"#b45309\" opacity=\".55\"/>\n                <ellipse cx=\"100\" cy=\"100\" rx=\"27\" ry=\"20\" fill=\"#fff7e0\"/>\n                <ellipse cx=\"100\" cy=\"92\" rx=\"11\" ry=\"8\" fill=\"#1f2937\"/>\n                <path d=\"M100 100 v6 M100 106 Q89 115 80 108 M100 106 Q111 115 120 108\" fill=\"none\" stroke=\"#1f2937\" stroke-width=\"3.6\" stroke-linecap=\"round\"/>\n                <path d=\"M91 112 h18 v11 a9 9 0 0 1 -18 0 Z\" fill=\"#f472b6\"/>\n                <g class=\"eyes\"><circle cx=\"80\" cy=\"76\" r=\"6.5\" fill=\"#1f2937\"/><circle cx=\"120\" cy=\"76\" r=\"6.5\" fill=\"#1f2937\"/>\n                <circle cx=\"82\" cy=\"73\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"122\" cy=\"73\" r=\"2.3\" fill=\"#fff\"/></g>\n                <circle cx=\"64\" cy=\"96\" r=\"7.5\" fill=\"#fda4af\" opacity=\".7\"/><circle cx=\"136\" cy=\"96\" r=\"7.5\" fill=\"#fda4af\" opacity=\".7\"/>\n              </svg>"}, {"id": "gatet", "name": "el gatet", "bubble": "Miau!", "sound": "gatet", "real": "so-gatet", "cls": "round act-arch", "style": "background:#fed7aa", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n                <path d=\"M138 158 Q176 156 172 118 Q170 100 156 100\" fill=\"none\" stroke=\"#fb923c\" stroke-width=\"14\" stroke-linecap=\"round\"/>\n                <ellipse cx=\"98\" cy=\"144\" rx=\"45\" ry=\"40\" fill=\"#fdba74\"/>\n                <ellipse cx=\"98\" cy=\"154\" rx=\"25\" ry=\"27\" fill=\"#fff7ed\"/>\n                <path d=\"M62 128 q10 6 20 2 M62 146 q10 6 20 2 M114 130 q10 4 20 -2 M114 148 q10 4 20 -2\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n                <ellipse cx=\"68\" cy=\"182\" rx=\"16\" ry=\"9\" fill=\"#fb923c\"/><ellipse cx=\"128\" cy=\"182\" rx=\"16\" ry=\"9\" fill=\"#fb923c\"/>\n                <path d=\"M62 62 L56 26 L92 44 Z\" fill=\"#fb923c\"/><path d=\"M134 62 L140 26 L104 44 Z\" fill=\"#fb923c\"/>\n                <path d=\"M66 54 L63 36 L82 46 Z\" fill=\"#fda4af\"/><path d=\"M130 54 L133 36 L114 46 Z\" fill=\"#fda4af\"/>\n                <circle cx=\"98\" cy=\"84\" r=\"42\" fill=\"#fdba74\"/>\n                <path d=\"M84 48 v11 M98 45 v13 M112 48 v11\" stroke=\"#ea580c\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n                <ellipse cx=\"98\" cy=\"102\" rx=\"24\" ry=\"17\" fill=\"#fff7ed\"/>\n                <path d=\"M90 92 h16 l-8 9 Z\" fill=\"#ec4899\"/>\n                <path d=\"M98 101 v5 M98 106 Q88 114 80 108 M98 106 Q108 114 116 108\" fill=\"none\" stroke=\"#9a3412\" stroke-width=\"3.6\" stroke-linecap=\"round\"/>\n                <g stroke=\"#9a3412\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M34 94 L64 100 M36 112 L64 106 M162 94 L132 100 M160 112 L132 106\"/></g>\n                <g class=\"eyes\"><circle cx=\"79\" cy=\"80\" r=\"6.5\" fill=\"#1f2937\"/><circle cx=\"117\" cy=\"80\" r=\"6.5\" fill=\"#1f2937\"/>\n                <circle cx=\"81\" cy=\"77\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"119\" cy=\"77\" r=\"2.3\" fill=\"#fff\"/></g>\n                <circle cx=\"62\" cy=\"98\" r=\"7.5\" fill=\"#fda4af\" opacity=\".75\"/><circle cx=\"134\" cy=\"98\" r=\"7.5\" fill=\"#fda4af\" opacity=\".75\"/>\n              </svg>"}, {"id": "vaca", "name": "la vaca", "bubble": "Muuu!", "sound": "vaca", "real": "so-vaca", "cls": "round act-sway", "style": "background:#dbeafe", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n                <path d=\"M50 128 Q30 146 36 168\" fill=\"none\" stroke=\"#374151\" stroke-width=\"7\" stroke-linecap=\"round\"/>\n                <ellipse cx=\"37\" cy=\"174\" rx=\"8\" ry=\"12\" fill=\"#374151\"/>\n                <rect x=\"58\" y=\"156\" width=\"17\" height=\"30\" rx=\"7\" fill=\"#fff\"/><rect x=\"125\" y=\"156\" width=\"17\" height=\"30\" rx=\"7\" fill=\"#fff\"/>\n                <rect x=\"58\" y=\"176\" width=\"17\" height=\"11\" rx=\"5\" fill=\"#374151\"/><rect x=\"125\" y=\"176\" width=\"17\" height=\"11\" rx=\"5\" fill=\"#374151\"/>\n                <ellipse cx=\"100\" cy=\"136\" rx=\"54\" ry=\"41\" fill=\"#ffffff\"/>\n                <ellipse cx=\"68\" cy=\"122\" rx=\"17\" ry=\"13\" fill=\"#374151\"/><ellipse cx=\"132\" cy=\"146\" rx=\"15\" ry=\"18\" fill=\"#374151\"/>\n                <ellipse cx=\"100\" cy=\"168\" rx=\"20\" ry=\"12\" fill=\"#f9a8d4\"/>\n                <path d=\"M64 52 Q46 38 40 20 Q62 24 72 42 Z\" fill=\"#fde68a\"/><path d=\"M136 52 Q154 38 160 20 Q138 24 128 42 Z\" fill=\"#fde68a\"/>\n                <ellipse cx=\"52\" cy=\"74\" rx=\"17\" ry=\"11\" fill=\"#f9a8d4\" transform=\"rotate(-24 52 74)\"/>\n                <ellipse cx=\"148\" cy=\"74\" rx=\"17\" ry=\"11\" fill=\"#f9a8d4\" transform=\"rotate(24 148 74)\"/>\n                <circle cx=\"100\" cy=\"82\" r=\"41\" fill=\"#ffffff\"/>\n                <ellipse cx=\"72\" cy=\"58\" rx=\"15\" ry=\"11\" fill=\"#374151\"/>\n                <ellipse cx=\"100\" cy=\"104\" rx=\"32\" ry=\"21\" fill=\"#fbcfe8\"/>\n                <ellipse cx=\"87\" cy=\"104\" rx=\"5\" ry=\"7.5\" fill=\"#db2777\"/><ellipse cx=\"113\" cy=\"104\" rx=\"5\" ry=\"7.5\" fill=\"#db2777\"/>\n                <path d=\"M87 117 Q100 124 113 117\" fill=\"none\" stroke=\"#db2777\" stroke-width=\"3.6\" stroke-linecap=\"round\"/>\n                <g class=\"eyes\"><circle cx=\"80\" cy=\"80\" r=\"6.5\" fill=\"#1f2937\"/><circle cx=\"120\" cy=\"80\" r=\"6.5\" fill=\"#1f2937\"/>\n                <circle cx=\"82\" cy=\"77\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"122\" cy=\"77\" r=\"2.3\" fill=\"#fff\"/></g>\n              </svg>"}, {"id": "pato", "name": "el pato", "bubble": "Cuac, cuac!", "sound": "pato", "real": "so-pato", "cls": "round act-waddle", "style": "background:#fef9c3", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n                <ellipse cx=\"76\" cy=\"184\" rx=\"20\" ry=\"8\" fill=\"#fb923c\"/><ellipse cx=\"122\" cy=\"184\" rx=\"20\" ry=\"8\" fill=\"#fb923c\"/>\n                <path d=\"M82 168 v12 M118 168 v12\" stroke=\"#fb923c\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n                <path d=\"M42 118 L18 100 L26 128 L14 132 L40 146 Z\" fill=\"#facc15\"/>\n                <ellipse cx=\"98\" cy=\"140\" rx=\"56\" ry=\"41\" fill=\"#fde047\"/>\n                <ellipse cx=\"92\" cy=\"142\" rx=\"34\" ry=\"24\" fill=\"#facc15\" transform=\"rotate(-12 92 142)\"/>\n                <path d=\"M66 132 Q92 152 120 138\" fill=\"none\" stroke=\"#eab308\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n                <circle cx=\"134\" cy=\"82\" r=\"36\" fill=\"#fde047\"/>\n                <path d=\"M130 48 Q124 30 108 28 Q120 40 122 50 M138 48 Q142 28 158 24 Q148 38 146 50\" fill=\"none\" stroke=\"#eab308\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n                <ellipse cx=\"164\" cy=\"94\" rx=\"24\" ry=\"14\" fill=\"#fb923c\"/>\n                <path d=\"M142 94 Q164 102 186 94\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n                <circle cx=\"158\" cy=\"88\" r=\"3\" fill=\"#c2410c\"/>\n                <g class=\"eyes\"><circle cx=\"128\" cy=\"76\" r=\"7\" fill=\"#1f2937\"/><circle cx=\"131\" cy=\"73\" r=\"2.5\" fill=\"#fff\"/></g>\n                <circle cx=\"112\" cy=\"96\" r=\"8.5\" fill=\"#fda4af\" opacity=\".85\"/>\n              </svg>"}, {"id": "cerdet", "name": "el cerdet", "bubble": "Oink, oink!", "sound": "cerdet", "real": "so-cerdet", "cls": "round act-wiggle", "style": "background:#fce7f3", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n                <path d=\"M148 128 q22 -4 18 -20 q-3 -12 -14 -8 q-9 3 -4 11\" fill=\"none\" stroke=\"#ec4899\" stroke-width=\"7\" stroke-linecap=\"round\"/>\n                <rect x=\"60\" y=\"158\" width=\"17\" height=\"26\" rx=\"7\" fill=\"#f472b6\"/><rect x=\"123\" y=\"158\" width=\"17\" height=\"26\" rx=\"7\" fill=\"#f472b6\"/>\n                <ellipse cx=\"100\" cy=\"138\" rx=\"55\" ry=\"43\" fill=\"#f9a8d4\"/>\n                <ellipse cx=\"100\" cy=\"150\" rx=\"30\" ry=\"27\" fill=\"#fbcfe8\"/>\n                <path d=\"M64 58 L54 28 L90 42 Q74 46 64 58 Z\" fill=\"#f472b6\"/><path d=\"M136 58 L146 28 L110 42 Q126 46 136 58 Z\" fill=\"#f472b6\"/>\n                <circle cx=\"100\" cy=\"84\" r=\"42\" fill=\"#f9a8d4\"/>\n                <ellipse cx=\"100\" cy=\"100\" rx=\"22\" ry=\"16\" fill=\"#f472b6\"/>\n                <ellipse cx=\"92\" cy=\"100\" rx=\"3.8\" ry=\"6.5\" fill=\"#be185d\"/><ellipse cx=\"108\" cy=\"100\" rx=\"3.8\" ry=\"6.5\" fill=\"#be185d\"/>\n                <path d=\"M86 122 Q100 130 114 122\" fill=\"none\" stroke=\"#be185d\" stroke-width=\"3.6\" stroke-linecap=\"round\"/>\n                <g class=\"eyes\"><circle cx=\"78\" cy=\"78\" r=\"6.5\" fill=\"#1f2937\"/><circle cx=\"122\" cy=\"78\" r=\"6.5\" fill=\"#1f2937\"/>\n                <circle cx=\"80\" cy=\"75\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"124\" cy=\"75\" r=\"2.3\" fill=\"#fff\"/></g>\n                <circle cx=\"60\" cy=\"100\" r=\"8.5\" fill=\"#ec4899\" opacity=\".45\"/><circle cx=\"140\" cy=\"100\" r=\"8.5\" fill=\"#ec4899\" opacity=\".45\"/>\n              </svg>"}, {"id": "borreguet", "name": "el borreguet", "bubble": "Beee!", "sound": "borreguet", "real": "so-borreguet", "cls": "round act-sway", "style": "background:#e0e7ff", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n                <rect x=\"62\" y=\"156\" width=\"15\" height=\"30\" rx=\"6\" fill=\"#78716c\"/><rect x=\"123\" y=\"156\" width=\"15\" height=\"30\" rx=\"6\" fill=\"#78716c\"/>\n                <g fill=\"#ffffff\">\n                  <circle cx=\"58\" cy=\"128\" r=\"26\"/><circle cx=\"92\" cy=\"114\" r=\"30\"/><circle cx=\"128\" cy=\"120\" r=\"28\"/>\n                  <circle cx=\"146\" cy=\"144\" r=\"24\"/><circle cx=\"54\" cy=\"152\" r=\"23\"/><circle cx=\"100\" cy=\"150\" r=\"30\"/>\n                </g>\n                <ellipse cx=\"56\" cy=\"86\" rx=\"16\" ry=\"10\" fill=\"#78716c\" transform=\"rotate(-26 56 86)\"/>\n                <ellipse cx=\"144\" cy=\"86\" rx=\"16\" ry=\"10\" fill=\"#78716c\" transform=\"rotate(26 144 86)\"/>\n                <ellipse cx=\"100\" cy=\"88\" rx=\"34\" ry=\"40\" fill=\"#a8a29e\"/>\n                <g fill=\"#ffffff\"><circle cx=\"76\" cy=\"54\" r=\"17\"/><circle cx=\"100\" cy=\"46\" r=\"20\"/><circle cx=\"124\" cy=\"54\" r=\"17\"/></g>\n                <ellipse cx=\"100\" cy=\"108\" rx=\"19\" ry=\"14\" fill=\"#d6d3d1\"/>\n                <path d=\"M93 102 Q100 107 107 102 M100 107 Q93 115 86 111 M100 107 Q107 115 114 111\" fill=\"none\" stroke=\"#57534e\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>\n                <g class=\"eyes\"><circle cx=\"85\" cy=\"84\" r=\"6\" fill=\"#1f2937\"/><circle cx=\"115\" cy=\"84\" r=\"6\" fill=\"#1f2937\"/>\n                <circle cx=\"87\" cy=\"81\" r=\"2.2\" fill=\"#fff\"/><circle cx=\"117\" cy=\"81\" r=\"2.2\" fill=\"#fff\"/></g>\n                <circle cx=\"70\" cy=\"100\" r=\"7\" fill=\"#fda4af\" opacity=\".8\"/><circle cx=\"130\" cy=\"100\" r=\"7\" fill=\"#fda4af\" opacity=\".8\"/>\n              </svg>"}, {"id": "granota", "name": "la granota", "bubble": "Croac, croac!", "sound": "granota", "real": "so-granota", "cls": "round act-bigjump", "style": "background:#dcfce7", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n                <ellipse cx=\"42\" cy=\"176\" rx=\"24\" ry=\"12\" fill=\"#22c55e\"/><ellipse cx=\"158\" cy=\"176\" rx=\"24\" ry=\"12\" fill=\"#22c55e\"/>\n                <ellipse cx=\"52\" cy=\"140\" rx=\"17\" ry=\"30\" fill=\"#22c55e\" transform=\"rotate(18 52 140)\"/>\n                <ellipse cx=\"148\" cy=\"140\" rx=\"17\" ry=\"30\" fill=\"#22c55e\" transform=\"rotate(-18 148 140)\"/>\n                <ellipse cx=\"100\" cy=\"140\" rx=\"54\" ry=\"44\" fill=\"#4ade80\"/>\n                <ellipse cx=\"100\" cy=\"154\" rx=\"31\" ry=\"27\" fill=\"#bbf7d0\"/>\n                <circle cx=\"66\" cy=\"66\" r=\"21\" fill=\"#4ade80\"/><circle cx=\"134\" cy=\"66\" r=\"21\" fill=\"#4ade80\"/>\n                <ellipse cx=\"100\" cy=\"96\" rx=\"48\" ry=\"34\" fill=\"#4ade80\"/>\n                <path d=\"M62 104 Q100 134 138 104\" fill=\"none\" stroke=\"#166534\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n                <circle cx=\"90\" cy=\"94\" r=\"3.2\" fill=\"#166534\"/><circle cx=\"110\" cy=\"94\" r=\"3.2\" fill=\"#166534\"/>\n                <g class=\"eyes\">\n                  <circle cx=\"66\" cy=\"66\" r=\"13\" fill=\"#fff\"/><circle cx=\"134\" cy=\"66\" r=\"13\" fill=\"#fff\"/>\n                  <circle cx=\"66\" cy=\"68\" r=\"6.5\" fill=\"#1f2937\"/><circle cx=\"134\" cy=\"68\" r=\"6.5\" fill=\"#1f2937\"/>\n                  <circle cx=\"68\" cy=\"65\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"136\" cy=\"65\" r=\"2.3\" fill=\"#fff\"/>\n                </g>\n                <circle cx=\"54\" cy=\"112\" r=\"9\" fill=\"#fda4af\" opacity=\".85\"/><circle cx=\"146\" cy=\"112\" r=\"9\" fill=\"#fda4af\" opacity=\".85\"/>\n              </svg>"}, {"id": "lleo", "name": "el lleó", "bubble": "Grrr!", "sound": "lleo", "real": "so-lleo", "cls": "round act-roar", "style": "background:#ffedd5", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n                <path d=\"M142 152 Q174 146 170 118\" fill=\"none\" stroke=\"#d97706\" stroke-width=\"9\" stroke-linecap=\"round\"/>\n                <circle cx=\"170\" cy=\"112\" r=\"13\" fill=\"#ea580c\"/>\n                <ellipse cx=\"100\" cy=\"144\" rx=\"47\" ry=\"41\" fill=\"#fcd34d\"/>\n                <ellipse cx=\"100\" cy=\"154\" rx=\"26\" ry=\"28\" fill=\"#fff7e0\"/>\n                <ellipse cx=\"66\" cy=\"182\" rx=\"17\" ry=\"9\" fill=\"#d97706\"/><ellipse cx=\"134\" cy=\"182\" rx=\"17\" ry=\"9\" fill=\"#d97706\"/>\n                <g fill=\"#ea580c\">\n                  <circle cx=\"100\" cy=\"38\" r=\"19\"/><circle cx=\"134\" cy=\"50\" r=\"19\"/><circle cx=\"150\" cy=\"82\" r=\"19\"/>\n                  <circle cx=\"138\" cy=\"112\" r=\"19\"/><circle cx=\"62\" cy=\"112\" r=\"19\"/><circle cx=\"50\" cy=\"82\" r=\"19\"/><circle cx=\"66\" cy=\"50\" r=\"19\"/>\n                </g>\n                <circle cx=\"100\" cy=\"82\" r=\"41\" fill=\"#fcd34d\"/>\n                <ellipse cx=\"100\" cy=\"100\" rx=\"25\" ry=\"18\" fill=\"#fff7e0\"/>\n                <path d=\"M88 90 h24 l-12 12 Z\" fill=\"#b45309\"/>\n                <path d=\"M100 102 v5 M100 107 Q90 115 82 109 M100 107 Q110 115 118 109\" fill=\"none\" stroke=\"#92400e\" stroke-width=\"3.6\" stroke-linecap=\"round\"/>\n                <g class=\"eyes\"><circle cx=\"80\" cy=\"76\" r=\"6.5\" fill=\"#1f2937\"/><circle cx=\"120\" cy=\"76\" r=\"6.5\" fill=\"#1f2937\"/>\n                <circle cx=\"82\" cy=\"73\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"122\" cy=\"73\" r=\"2.3\" fill=\"#fff\"/></g>\n                <circle cx=\"65\" cy=\"95\" r=\"7.5\" fill=\"#fda4af\" opacity=\".7\"/><circle cx=\"135\" cy=\"95\" r=\"7.5\" fill=\"#fda4af\" opacity=\".7\"/>\n              </svg>"}, {"id": "mono", "name": "el mono", "bubble": "Uh, uh, ah, ah!", "sound": "mono", "real": "so-mono", "cls": "round act-swing", "style": "background:#fef3c7", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n                <path d=\"M58 150 Q18 146 22 108 Q25 84 46 86\" fill=\"none\" stroke=\"#92400e\" stroke-width=\"11\" stroke-linecap=\"round\"/>\n                <ellipse cx=\"58\" cy=\"138\" rx=\"14\" ry=\"30\" fill=\"#92400e\" transform=\"rotate(16 58 138)\"/>\n                <ellipse cx=\"142\" cy=\"138\" rx=\"14\" ry=\"30\" fill=\"#92400e\" transform=\"rotate(-16 142 138)\"/>\n                <circle cx=\"50\" cy=\"166\" r=\"11\" fill=\"#f5d0a9\"/><circle cx=\"150\" cy=\"166\" r=\"11\" fill=\"#f5d0a9\"/>\n                <ellipse cx=\"100\" cy=\"146\" rx=\"44\" ry=\"40\" fill=\"#b45309\"/>\n                <ellipse cx=\"100\" cy=\"154\" rx=\"26\" ry=\"28\" fill=\"#f5d0a9\"/>\n                <ellipse cx=\"68\" cy=\"184\" rx=\"17\" ry=\"9\" fill=\"#92400e\"/><ellipse cx=\"132\" cy=\"184\" rx=\"17\" ry=\"9\" fill=\"#92400e\"/>\n                <circle cx=\"56\" cy=\"80\" r=\"17\" fill=\"#92400e\"/><circle cx=\"144\" cy=\"80\" r=\"17\" fill=\"#92400e\"/>\n                <circle cx=\"56\" cy=\"80\" r=\"9\" fill=\"#f5d0a9\"/><circle cx=\"144\" cy=\"80\" r=\"9\" fill=\"#f5d0a9\"/>\n                <circle cx=\"100\" cy=\"82\" r=\"41\" fill=\"#b45309\"/>\n                <ellipse cx=\"100\" cy=\"88\" rx=\"31\" ry=\"30\" fill=\"#f5d0a9\"/>\n                <ellipse cx=\"100\" cy=\"104\" rx=\"19\" ry=\"13\" fill=\"#fde8cd\"/>\n                <circle cx=\"93\" cy=\"100\" r=\"2.8\" fill=\"#92400e\"/><circle cx=\"107\" cy=\"100\" r=\"2.8\" fill=\"#92400e\"/>\n                <path d=\"M86 110 Q100 120 114 110\" fill=\"none\" stroke=\"#92400e\" stroke-width=\"3.8\" stroke-linecap=\"round\"/>\n                <g class=\"eyes\"><circle cx=\"84\" cy=\"78\" r=\"6.5\" fill=\"#1f2937\"/><circle cx=\"116\" cy=\"78\" r=\"6.5\" fill=\"#1f2937\"/>\n                <circle cx=\"86\" cy=\"75\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"118\" cy=\"75\" r=\"2.3\" fill=\"#fff\"/></g>\n                <circle cx=\"70\" cy=\"98\" r=\"7.5\" fill=\"#fda4af\" opacity=\".75\"/><circle cx=\"130\" cy=\"98\" r=\"7.5\" fill=\"#fda4af\" opacity=\".75\"/>\n              </svg>"}, {"id": "hipopotam", "name": "l'hipopòtam", "bubble": "Xip-xap!", "sound": "hipopotam", "real": "so-hipopotam", "cls": "round act-splash", "style": "background:#e0e7ff", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n                <path d=\"M154 130 Q172 140 168 158\" fill=\"none\" stroke=\"#8b7bb8\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n                <rect x=\"58\" y=\"158\" width=\"19\" height=\"27\" rx=\"8\" fill=\"#8b7bb8\"/><rect x=\"123\" y=\"158\" width=\"19\" height=\"27\" rx=\"8\" fill=\"#8b7bb8\"/>\n                <ellipse cx=\"100\" cy=\"140\" rx=\"58\" ry=\"42\" fill=\"#b8a9d9\"/>\n                <ellipse cx=\"100\" cy=\"152\" rx=\"33\" ry=\"27\" fill=\"#d6cdf0\"/>\n                <circle cx=\"64\" cy=\"52\" r=\"13\" fill=\"#8b7bb8\"/><circle cx=\"136\" cy=\"52\" r=\"13\" fill=\"#8b7bb8\"/>\n                <circle cx=\"64\" cy=\"52\" r=\"6.5\" fill=\"#f9a8d4\"/><circle cx=\"136\" cy=\"52\" r=\"6.5\" fill=\"#f9a8d4\"/>\n                <ellipse cx=\"100\" cy=\"84\" rx=\"47\" ry=\"40\" fill=\"#b8a9d9\"/>\n                <ellipse cx=\"100\" cy=\"104\" rx=\"35\" ry=\"23\" fill=\"#d6cdf0\"/>\n                <ellipse cx=\"84\" cy=\"98\" rx=\"6\" ry=\"8\" fill=\"#6d5ba8\"/><ellipse cx=\"116\" cy=\"98\" rx=\"6\" ry=\"8\" fill=\"#6d5ba8\"/>\n                <path d=\"M72 116 Q100 128 128 116\" fill=\"none\" stroke=\"#6d5ba8\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n                <rect x=\"84\" y=\"118\" width=\"11\" height=\"13\" rx=\"3\" fill=\"#fff\"/><rect x=\"105\" y=\"118\" width=\"11\" height=\"13\" rx=\"3\" fill=\"#fff\"/>\n                <g class=\"eyes\"><circle cx=\"76\" cy=\"74\" r=\"6.5\" fill=\"#1f2937\"/><circle cx=\"124\" cy=\"74\" r=\"6.5\" fill=\"#1f2937\"/>\n                <circle cx=\"78\" cy=\"71\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"126\" cy=\"71\" r=\"2.3\" fill=\"#fff\"/></g>\n                <circle cx=\"58\" cy=\"94\" r=\"8\" fill=\"#fda4af\" opacity=\".8\"/><circle cx=\"142\" cy=\"94\" r=\"8\" fill=\"#fda4af\" opacity=\".8\"/>\n              </svg>"}, {"id": "pinguino", "name": "el pingüino", "bubble": "Que bonic!", "sound": "pinguino", "real": "so-pinguino", "cls": "round act-waddle", "style": "background:#cffafe", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n                <ellipse cx=\"74\" cy=\"186\" rx=\"19\" ry=\"8\" fill=\"#fb923c\"/><ellipse cx=\"126\" cy=\"186\" rx=\"19\" ry=\"8\" fill=\"#fb923c\"/>\n                <ellipse cx=\"48\" cy=\"128\" rx=\"14\" ry=\"34\" fill=\"#1e293b\" transform=\"rotate(20 48 128)\"/>\n                <ellipse cx=\"152\" cy=\"128\" rx=\"14\" ry=\"34\" fill=\"#1e293b\" transform=\"rotate(-20 152 128)\"/>\n                <ellipse cx=\"100\" cy=\"122\" rx=\"50\" ry=\"66\" fill=\"#334155\"/>\n                <ellipse cx=\"100\" cy=\"140\" rx=\"31\" ry=\"45\" fill=\"#ffffff\"/>\n                <ellipse cx=\"100\" cy=\"76\" rx=\"33\" ry=\"29\" fill=\"#ffffff\"/>\n                <path d=\"M86 88 h28 l-14 14 Z\" fill=\"#fb923c\"/>\n                <g class=\"eyes\"><circle cx=\"84\" cy=\"72\" r=\"6.5\" fill=\"#1f2937\"/><circle cx=\"116\" cy=\"72\" r=\"6.5\" fill=\"#1f2937\"/>\n                <circle cx=\"86\" cy=\"69\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"118\" cy=\"69\" r=\"2.3\" fill=\"#fff\"/></g>\n                <circle cx=\"66\" cy=\"88\" r=\"8\" fill=\"#fda4af\" opacity=\".85\"/><circle cx=\"134\" cy=\"88\" r=\"8\" fill=\"#fda4af\" opacity=\".85\"/>\n              </svg>"}, {"id": "elefant", "name": "l'elefant", "bubble": "Tuuut!", "sound": "elefant", "real": "so-elefant", "cls": "round act-sway", "style": "background:#e2e8f0", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n                <path d=\"M156 118 Q176 132 170 156\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n                <circle cx=\"170\" cy=\"162\" r=\"8\" fill=\"#64748b\"/>\n                <rect x=\"76\" y=\"152\" width=\"21\" height=\"34\" rx=\"8\" fill=\"#94a3b8\"/><rect x=\"122\" y=\"152\" width=\"21\" height=\"34\" rx=\"8\" fill=\"#94a3b8\"/>\n                <ellipse cx=\"108\" cy=\"128\" rx=\"57\" ry=\"45\" fill=\"#a8b6c4\"/>\n                <circle cx=\"58\" cy=\"102\" r=\"38\" fill=\"#a8b6c4\"/>\n                <ellipse cx=\"82\" cy=\"104\" rx=\"24\" ry=\"31\" fill=\"#c3d0dd\"/>\n                <ellipse cx=\"82\" cy=\"104\" rx=\"15\" ry=\"22\" fill=\"#f9a8d4\" opacity=\".65\"/>\n                <path d=\"M34 116 Q22 148 38 168 Q50 182 64 174\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"17\" stroke-linecap=\"round\"/>\n                <path d=\"M48 128 Q40 142 46 152\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"7\" stroke-linecap=\"round\"/>\n                <g class=\"eyes\"><circle cx=\"52\" cy=\"92\" r=\"6.5\" fill=\"#1f2937\"/><circle cx=\"54\" cy=\"89\" r=\"2.3\" fill=\"#fff\"/></g>\n                <circle cx=\"40\" cy=\"110\" r=\"7.5\" fill=\"#fda4af\" opacity=\".8\"/>\n                <path d=\"M82 182 h9 M128 182 h9\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n              </svg>"}, {"id": "burro", "name": "el burro", "bubble": "Hi-ha!", "sound": "burro", "real": "so-burro", "cls": "round act-wiggle", "style": "background:#e0e7ff", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"100\" cy=\"186\" rx=\"66\" ry=\"9\" fill=\"rgba(20,83,45,.15)\"/>\n  <g class=\"idle-sway\">\n    <path d=\"M148 104 Q176 118 172 152\" fill=\"none\" stroke=\"#8a8f98\" stroke-width=\"9\" stroke-linecap=\"round\"/>\n    <path d=\"M172 146 q10 14 2 26 q-12-4-10-18 q1-8 8-8Z\" fill=\"#5b5566\"/>\n    <rect x=\"58\" y=\"132\" width=\"17\" height=\"46\" rx=\"8\" fill=\"#9aa0ab\"/>\n    <rect x=\"122\" y=\"132\" width=\"17\" height=\"46\" rx=\"8\" fill=\"#9aa0ab\"/>\n    <ellipse cx=\"66\" cy=\"181\" rx=\"13\" ry=\"7\" fill=\"#5b5566\"/>\n    <ellipse cx=\"130\" cy=\"181\" rx=\"13\" ry=\"7\" fill=\"#5b5566\"/>\n    <ellipse cx=\"102\" cy=\"116\" rx=\"58\" ry=\"42\" fill=\"#b6bcc6\"/>\n    <ellipse cx=\"104\" cy=\"128\" rx=\"38\" ry=\"28\" fill=\"#e8ebf0\"/>\n    <path d=\"M52 96 Q34 60 40 22 Q58 26 62 62 Q64 86 66 100 Z\" fill=\"#9aa0ab\"/>\n    <path d=\"M50 88 Q42 58 46 34 Q56 40 57 66 Q57 82 58 92 Z\" fill=\"#f9c6d3\"/>\n    <path d=\"M86 92 Q84 52 98 18 Q112 30 104 66 Q100 86 98 98 Z\" fill=\"#9aa0ab\"/>\n    <path d=\"M92 84 Q92 56 99 34 Q106 46 101 68 Q99 80 98 90 Z\" fill=\"#f9c6d3\"/>\n    <path d=\"M58 78 Q72 58 92 66 Q84 52 70 54 Q82 44 94 52 Q92 38 78 40 Q64 42 60 56 Q50 66 58 78Z\" fill=\"#5b5566\"/>\n    <ellipse cx=\"74\" cy=\"98\" rx=\"34\" ry=\"38\" fill=\"#c3c9d4\"/>\n    <ellipse cx=\"74\" cy=\"122\" rx=\"24\" ry=\"19\" fill=\"#f3ead9\"/>\n    <circle cx=\"65\" cy=\"118\" r=\"3.6\" fill=\"#5b5566\"/><circle cx=\"83\" cy=\"118\" r=\"3.6\" fill=\"#5b5566\"/>\n    <path d=\"M62 130 Q74 139 86 130\" fill=\"none\" stroke=\"#5b5566\" stroke-width=\"3.6\" stroke-linecap=\"round\"/>\n    <g class=\"eyes\"><circle cx=\"60\" cy=\"94\" r=\"6\" fill=\"#1f2937\"/><circle cx=\"90\" cy=\"94\" r=\"6\" fill=\"#1f2937\"/>\n    <circle cx=\"62\" cy=\"91\" r=\"2.1\" fill=\"#fff\"/><circle cx=\"92\" cy=\"91\" r=\"2.1\" fill=\"#fff\"/></g>\n    <circle cx=\"46\" cy=\"110\" r=\"7\" fill=\"#fda4af\" opacity=\".75\"/><circle cx=\"103\" cy=\"110\" r=\"7\" fill=\"#fda4af\" opacity=\".75\"/>\n  </g>\n</svg>"}, {"id": "jirafa", "name": "la jirafa", "bubble": "Que alta!", "sound": "jirafa", "real": null, "cls": "round act-sway", "style": "background:#fef3c7", "svg": "<svg viewBox=\"0 0 200 200\" aria-hidden=\"true\">\n  <ellipse cx=\"104\" cy=\"188\" rx=\"62\" ry=\"8\" fill=\"rgba(20,83,45,.15)\"/>\n  <g class=\"idle-sway\">\n    <path d=\"M152 122 Q176 134 172 160\" fill=\"none\" stroke=\"#d97706\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n    <path d=\"M172 154 q9 12 1 22 q-11-3-9-15 q1-7 8-7Z\" fill=\"#92400e\"/>\n    <rect x=\"72\" y=\"140\" width=\"15\" height=\"42\" rx=\"7\" fill=\"#f2b544\"/>\n    <rect x=\"126\" y=\"140\" width=\"15\" height=\"42\" rx=\"7\" fill=\"#f2b544\"/>\n    <ellipse cx=\"79\" cy=\"185\" rx=\"12\" ry=\"6.5\" fill=\"#92400e\"/>\n    <ellipse cx=\"133\" cy=\"185\" rx=\"12\" ry=\"6.5\" fill=\"#92400e\"/>\n    <path d=\"M76 138 L52 52 Q50 38 64 34 L84 30 Q96 28 98 42 L104 132 Q90 146 76 138Z\" fill=\"#f7c948\"/>\n    <ellipse cx=\"112\" cy=\"130\" rx=\"50\" ry=\"34\" fill=\"#f7c948\"/>\n    <g fill=\"#c2701e\" opacity=\".85\">\n      <ellipse cx=\"70\" cy=\"112\" rx=\"10\" ry=\"13\"/><ellipse cx=\"82\" cy=\"82\" rx=\"8\" ry=\"11\"/>\n      <ellipse cx=\"66\" cy=\"58\" rx=\"7\" ry=\"9\"/><ellipse cx=\"104\" cy=\"122\" rx=\"13\" ry=\"10\"/>\n      <ellipse cx=\"134\" cy=\"138\" rx=\"11\" ry=\"9\"/><ellipse cx=\"142\" cy=\"114\" rx=\"9\" ry=\"8\"/>\n      <ellipse cx=\"116\" cy=\"146\" rx=\"9\" ry=\"7\"/>\n    </g>\n    <path d=\"M56 44 Q48 30 38 30 Q40 46 52 52Z\" fill=\"#f2b544\"/>\n    <path d=\"M52 42 Q47 34 42 33 Q44 43 50 46Z\" fill=\"#f9c6d3\"/>\n    <path d=\"M66 30 L62 12\" stroke=\"#c2701e\" stroke-width=\"7\" stroke-linecap=\"round\"/>\n    <circle cx=\"61\" cy=\"10\" r=\"7\" fill=\"#92400e\"/>\n    <path d=\"M86 28 L88 10\" stroke=\"#c2701e\" stroke-width=\"7\" stroke-linecap=\"round\"/>\n    <circle cx=\"88\" cy=\"8\" r=\"7\" fill=\"#92400e\"/>\n    <ellipse cx=\"74\" cy=\"38\" rx=\"27\" ry=\"24\" fill=\"#f7c948\"/>\n    <ellipse cx=\"60\" cy=\"52\" rx=\"19\" ry=\"14\" fill=\"#fde8c4\"/>\n    <circle cx=\"53\" cy=\"49\" r=\"3.2\" fill=\"#92400e\"/><circle cx=\"68\" cy=\"49\" r=\"3.2\" fill=\"#92400e\"/>\n    <path d=\"M50 58 Q60 65 71 58\" fill=\"none\" stroke=\"#92400e\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>\n    <g class=\"eyes\"><circle cx=\"64\" cy=\"34\" r=\"5.6\" fill=\"#1f2937\"/><circle cx=\"88\" cy=\"34\" r=\"5.6\" fill=\"#1f2937\"/>\n    <circle cx=\"66\" cy=\"31.5\" r=\"2\" fill=\"#fff\"/><circle cx=\"90\" cy=\"31.5\" r=\"2\" fill=\"#fff\"/></g>\n    <circle cx=\"48\" cy=\"44\" r=\"6.5\" fill=\"#fda4af\" opacity=\".75\"/><circle cx=\"99\" cy=\"44\" r=\"6.5\" fill=\"#fda4af\" opacity=\".75\"/>\n  </g>\n</svg>"}];
+      var SAY = {"veu-hola": "Hola, Carmen! Tria un choc!", "triar": "A que chuguem?", "veu-menu-cucu": "Cucu! Qui samaga?", "veu-menu-quees": "Que es? Anem a parlar!", "veu-quees-q-1": "Que es?", "veu-quees-q-2": "A bore, que es?", "veu-quees-q-3": "Que es, Carmen?", "veu-quees-q-4": "Digues, que es?", "veu-elogi-1": "Mol be!", "veu-elogi-2": "Mol be, Carmen!", "veu-nom-bebe": "El teu bebe, Carmen! Un beset!", "veu-nom-cavall": "El teu caball! Hi, hi, hi!", "veu-nom-minnie": "Minnie! Hola, Carmen! A ballar!", "veu-nom-tambor": "El teu tambor! Ratapla, ratapla!", "veu-nom-moto": "La teua moto berda! Corre, corre!", "veu-nom-alpaca-paca": "La alpaca Paca! Que suau, Carmen!", "veu-nom-sillo": "El teu sillo dunicorns! Que bonic!", "veu-nom-carrito": "El carrito! A caminar!", "veu-nom-cadira": "La teua cadira! A seure!", "veu-nom-vaca": "La vaca! Muuu!", "veu-nom-pato": "El pato! Cuac, cuac!", "veu-nom-borreguet": "El borreguet! Beee!", "veu-nom-granota": "La granota! Croac, croac!", "veu-nom-lleo": "El lleo! Grrr!", "veu-nom-mono": "El mono! Uh, uh, ah, ah!", "veu-nom-hipopotam": "Lipopotam! Chip, chap!", "veu-nom-pinguino": "El pinguino! Que bonic!", "veu-nom-elefant": "Lelefant! Tuuut!", "veu-menu-on": "On esta? Busca i toca!", "veu-nom-bicicleta": "La teua bicicleta! Rin, rin!", "veu-nom-peces": "Les teues peses! A construir!", "veu-nom-gosset": "El gosset! Guau, guau!", "veu-nom-gatet": "El gatet! Miau!", "veu-nom-cerdet": "El cerdet! Oink, oink!", "veu-nom-burro": "El burro! Hi-ha, hi-ha!", "veu-nom-jirafa": "La chirafa! Que alta es!", "veu-frase-bebe": "El bebe fa palmetes!", "veu-on-bebe": "On esta el bebe?", "veu-busca-bebe": "Busca el bebe!", "veu-frase-cavall": "El caball corre mol!", "veu-on-cavall": "On esta el caball?", "veu-busca-cavall": "Busca el caball!", "veu-frase-minnie": "Minnie balla i saluda!", "veu-on-minnie": "On esta Minnie?", "veu-busca-minnie": "Busca Minnie!", "veu-frase-tambor": "El tambor fa ratapla!", "veu-on-tambor": "On esta el tambor?", "veu-busca-tambor": "Busca el tambor!", "veu-frase-moto": "La moto berda fa brum, brum!", "veu-on-moto": "On esta la moto berda?", "veu-busca-moto": "Busca la moto berda!", "veu-frase-alpaca-paca": "La alpaca Paca es mol suau!", "veu-on-alpaca-paca": "On esta la alpaca Paca?", "veu-busca-alpaca-paca": "Troba la alpaca Paca!", "veu-frase-bicicleta": "La bicicleta fa rin, rin!", "veu-on-bicicleta": "On esta la bicicleta?", "veu-busca-bicicleta": "Troba la bicicleta!", "veu-frase-peces": "Am les peses fem una torre!", "veu-on-peces": "On esta les peses?", "veu-busca-peces": "Troba les peses!", "veu-frase-sillo": "El sillo te unicorns!", "veu-on-sillo": "On esta el sillo dunicorns?", "veu-busca-sillo": "Troba el sillo dunicorns!", "veu-frase-carrito": "El carrito va de pasech!", "veu-on-carrito": "On esta el carrito?", "veu-busca-carrito": "Troba el carrito!", "veu-frase-cadira": "La cadira es per a seure!", "veu-on-cadira": "On esta la cadira?", "veu-busca-cadira": "Busca la cadira!", "veu-frase-gosset": "El gosset mou la cua!", "veu-on-gosset": "On esta el gosset?", "veu-busca-gosset": "Busca el gosset!", "veu-frase-gatet": "El gatet diu miau!", "veu-on-gatet": "On esta el gatet?", "veu-busca-gatet": "Troba el gatet!", "veu-frase-vaca": "La vaca fa muuu!", "veu-on-vaca": "On esta la vaca?", "veu-busca-vaca": "Busca la vaca!", "veu-frase-pato": "El pato neda a laigua!", "veu-on-pato": "On esta el pato?", "veu-busca-pato": "Busca el pato!", "veu-frase-cerdet": "El cerdet te el morret rosa!", "veu-on-cerdet": "On esta el cerdet?", "veu-busca-cerdet": "Busca el cerdet!", "veu-frase-borreguet": "El borreguet es mol blanet!", "veu-on-borreguet": "On esta el borreguet?", "veu-busca-borreguet": "Troba el borreguet!", "veu-frase-granota": "La granota bota mol alt!", "veu-on-granota": "On esta la granota?", "veu-busca-granota": "Troba la granota!", "veu-frase-lleo": "El lleo te una melena gran!", "veu-on-lleo": "On esta el lleo?", "veu-busca-lleo": "Busca el lleo!", "veu-frase-mono": "El mono bota i riu!", "veu-on-mono": "On esta el mono?", "veu-busca-mono": "Busca el mono!", "veu-frase-hipopotam": "Lipopotam fa chip-chap!", "veu-on-hipopotam": "On esta lipopotam?", "veu-busca-hipopotam": "Troba lipopotam!", "veu-frase-pinguino": "El pinguino es mol bonic!", "veu-on-pinguino": "On esta el pinguino?", "veu-busca-pinguino": "Busca el pinguino!", "veu-frase-elefant": "Lelefant te la trompa llarga!", "veu-on-elefant": "On esta lelefant?", "veu-busca-elefant": "Troba lelefant!", "veu-frase-burro": "El burro te les orelles llargues!", "veu-on-burro": "On esta el burro?", "veu-busca-burro": "Troba el burro!", "veu-frase-jirafa": "La chirafa es alta, alta!", "veu-on-jirafa": "On esta la chirafa?", "veu-busca-jirafa": "Busca la chirafa!", "veu-cucu-crida-1": "Qui samaga darrere de la porta?", "veu-cucu-crida-2": "Toc, toc! Qui ia?", "veu-cucu-crida-3": "Mira la porta... qui vindra?", "veu-cucu-crida-4": "Ia una sorpresa amagada!", "veu-cucu-crida-5": "Qui es? Qui es?", "veu-cucu-crida-6": "Toca la porta i o boras!", "veu-cucu-crida-7": "Algu samaga asi...", "veu-cucu-crida-8": "A bore, a bore... qui ich?", "veu-cucu-reaccio-1": "Cucu!", "veu-cucu-reaccio-2": "Sorpresa!", "veu-cucu-reaccio-3": "Mira qui a eichit!", "veu-cucu-reaccio-4": "Hola! Que tal?", "veu-cucu-reaccio-5": "Ia esta asi!", "veu-cucu-reaccio-6": "Qui es?...", "veu-cucu-reaccio-7": "Uau! Mira, mira!", "veu-cucu-reaccio-8": "Cucu, cucu!", "veu-quees-q-5": "Mira be... que es?", "veu-quees-q-6": "Que es aisho?", "veu-quees-q-7": "Digueso tu: que es?", "veu-quees-q-8": "A bore si o saps... que es?", "veu-elogi-3": "Aishina es fa!", "veu-elogi-4": "Que alegria!", "veu-elogi-5": "O as fet mol be!", "veu-elogi-6": "Una palmeta per a tu!", "veu-elogi-7": "Una estrela per a tu!", "veu-elogi-8": "Bisca!", "veu-on-quasi-1": "Quasi! Mira be...", "veu-on-quasi-2": "A bore, a bore...", "veu-on-quasi-3": "Busca, busca...", "veu-on-quasi-4": "Mira les cuatre!", "veu-on-quasi-5": "On sera? On sera?", "veu-on-quasi-6": "Tu pots! Mira be!", "veu-on-be-1": "Si! Eishe es!", "veu-on-be-2": "Las trobat!", "veu-on-be-3": "Bravo! Mol be!", "veu-on-be-4": "Aishina! Palmetes!", "veu-on-be-5": "Si, si! Eishe!", "veu-on-be-6": "O as trobat, Carmen!"};
+      var CLIP_IDS = ["so-borreguet", "so-burro", "so-cerdet", "so-elefant", "so-gatet", "so-gosset", "so-granota", "so-hipopotam", "so-lleo", "so-mono", "so-pato", "so-pinguino", "so-vaca", "triar", "veu-busca-alpaca-paca", "veu-busca-bebe", "veu-busca-bicicleta", "veu-busca-borreguet", "veu-busca-burro", "veu-busca-cadira", "veu-busca-carrito", "veu-busca-cavall", "veu-busca-cerdet", "veu-busca-elefant", "veu-busca-gatet", "veu-busca-gosset", "veu-busca-granota", "veu-busca-hipopotam", "veu-busca-jirafa", "veu-busca-lleo", "veu-busca-minnie", "veu-busca-mono", "veu-busca-moto", "veu-busca-pato", "veu-busca-peces", "veu-busca-pinguino", "veu-busca-sillo", "veu-busca-tambor", "veu-busca-vaca", "veu-cucu-crida-1", "veu-cucu-crida-2", "veu-cucu-crida-3", "veu-cucu-crida-4", "veu-cucu-crida-5", "veu-cucu-crida-6", "veu-cucu-crida-7", "veu-cucu-crida-8", "veu-cucu-reaccio-1", "veu-cucu-reaccio-2", "veu-cucu-reaccio-3", "veu-cucu-reaccio-4", "veu-cucu-reaccio-5", "veu-cucu-reaccio-6", "veu-cucu-reaccio-7", "veu-cucu-reaccio-8", "veu-elogi-1", "veu-elogi-2", "veu-elogi-3", "veu-elogi-4", "veu-elogi-5", "veu-elogi-6", "veu-elogi-7", "veu-elogi-8", "veu-frase-alpaca-paca", "veu-frase-bebe", "veu-frase-bicicleta", "veu-frase-borreguet", "veu-frase-burro", "veu-frase-cadira", "veu-frase-carrito", "veu-frase-cavall", "veu-frase-cerdet", "veu-frase-elefant", "veu-frase-gatet", "veu-frase-gosset", "veu-frase-granota", "veu-frase-hipopotam", "veu-frase-jirafa", "veu-frase-lleo", "veu-frase-minnie", "veu-frase-mono", "veu-frase-moto", "veu-frase-pato", "veu-frase-peces", "veu-frase-pinguino", "veu-frase-sillo", "veu-frase-tambor", "veu-frase-vaca", "veu-hola", "veu-menu-cucu", "veu-menu-on", "veu-menu-quees", "veu-nom-alpaca-paca", "veu-nom-bebe", "veu-nom-bicicleta", "veu-nom-borreguet", "veu-nom-burro", "veu-nom-cadira", "veu-nom-carrito", "veu-nom-cavall", "veu-nom-cerdet", "veu-nom-elefant", "veu-nom-gatet", "veu-nom-gosset", "veu-nom-granota", "veu-nom-hipopotam", "veu-nom-jirafa", "veu-nom-lleo", "veu-nom-minnie", "veu-nom-mono", "veu-nom-moto", "veu-nom-pato", "veu-nom-peces", "veu-nom-pinguino", "veu-nom-sillo", "veu-nom-tambor", "veu-nom-vaca", "veu-on-alpaca-paca", "veu-on-be-1", "veu-on-be-2", "veu-on-be-3", "veu-on-be-4", "veu-on-be-5", "veu-on-be-6", "veu-on-bebe", "veu-on-bicicleta", "veu-on-borreguet", "veu-on-burro", "veu-on-cadira", "veu-on-carrito", "veu-on-cavall", "veu-on-cerdet", "veu-on-elefant", "veu-on-gatet", "veu-on-gosset", "veu-on-granota", "veu-on-hipopotam", "veu-on-jirafa", "veu-on-lleo", "veu-on-minnie", "veu-on-mono", "veu-on-moto", "veu-on-pato", "veu-on-peces", "veu-on-pinguino", "veu-on-quasi-1", "veu-on-quasi-2", "veu-on-quasi-3", "veu-on-quasi-4", "veu-on-quasi-5", "veu-on-quasi-6", "veu-on-sillo", "veu-on-tambor", "veu-on-vaca", "veu-quees-q-1", "veu-quees-q-2", "veu-quees-q-3", "veu-quees-q-4", "veu-quees-q-5", "veu-quees-q-6", "veu-quees-q-7", "veu-quees-q-8"];
+      var voiceOn = true, soundOn = true;
+      var audioCtx = null, audioUnlocked = false, playGen = 0;
+      var rawClips = {}, buffers = {}, decoding = {}, activeSources = [];
+      var fallbackAudio = null, seqTimer = null;
+      var currentScreen = "menu";
+
+      function $(id) { return document.getElementById(id); }
+      function itemById(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
+      function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      /* Bossa barallada: ixen tots sense repetir, i el primer de la
+         bossa nova mai és l'últim de l'anterior. */
+      function makeBag(values) {
+        return { values: values.slice(), queue: [], last: null,
+          next: function () {
+            if (!this.queue.length) {
+              this.queue = shuffle(this.values.slice());
+              if (this.queue.length > 1 && this.queue[0] === this.last) {
+                var t = this.queue[0]; this.queue[0] = this.queue[1]; this.queue[1] = t;
+              }
+            }
+            this.last = this.queue.shift();
+            return this.last;
+          },
+          reset: function () { this.queue = []; this.last = null; }
+        };
+      }
+      function itemIds() { var a = []; for (var i = 0; i < ITEMS.length; i++) a.push(ITEMS[i].id); return a; }
+      function rangeIds(prefix, n) { var a = []; for (var i = 1; i <= n; i++) a.push(prefix + i); return a; }
+
+      /* ---------- àudio ---------- */
+      function clipPath(id) { return "assets/" + id + ".mp3"; }
+      function loadRaw(id, done) {
+        if (rawClips[id]) { done(rawClips[id]); return; }
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", clipPath(id), true);
+        xhr.responseType = "arraybuffer";
+        xhr.onload = function () {
+          if ((xhr.status === 200 || xhr.status === 0) && xhr.response && xhr.response.byteLength) {
+            rawClips[id] = xhr.response; done(rawClips[id]);
+          } else { done(null); }
+        };
+        xhr.onerror = function () { done(null); };
+        try { xhr.send(); } catch (e) { done(null); }
+      }
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state !== "running") {
+            var p = audioCtx.resume();
+            if (p && p.catch) p.catch(function () {});
+          }
+          if (audioCtx && !audioUnlocked) {
+            audioUnlocked = true;
+            var buf = audioCtx.createBuffer(1, 1, 22050);
+            var src = audioCtx.createBufferSource();
+            src.buffer = buf; src.connect(audioCtx.destination); src.start(0);
+          }
+        } catch (e) {}
+        return audioCtx;
+      }
+      function getBuffer(id, done) {
+        if (buffers[id]) { done(buffers[id]); return; }
+        if (decoding[id]) { decoding[id].push(done); return; }
+        decoding[id] = [done];
+        function finish(buf) {
+          var cbs = decoding[id] || []; delete decoding[id];
+          for (var i = 0; i < cbs.length; i++) cbs[i](buf);
+        }
+        loadRaw(id, function (raw) {
+          var ctx = ensureAudio();
+          if (!raw || !ctx) { finish(null); return; }
+          try {
+            ctx.decodeAudioData(raw.slice(0), function (buf) { buffers[id] = buf; finish(buf); },
+              function () { finish(null); });
+          } catch (e) { finish(null); }
+        });
+      }
+      function stopActive() {
+        if (seqTimer) { clearTimeout(seqTimer); seqTimer = null; }
+        for (var i = 0; i < activeSources.length; i++) { try { activeSources[i].stop(0); } catch (e) {} }
+        activeSources = [];
+        if (fallbackAudio) { try { fallbackAudio.pause(); } catch (e) {} }
+        if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      }
+      function newGen() { playGen++; stopActive(); return playGen; }
+      /* Reprodueix una locució i avisa en acabar. */
+      function playClip(id, gen, onEnd) {
+        if (!id || gen !== playGen) { if (onEnd && gen === playGen) onEnd(); return; }
+        var ctx = ensureAudio();
+        if (!ctx) { speakFallback(SAY[id] || ""); if (onEnd) seqTimer = setTimeout(function () { if (gen === playGen) onEnd(); }, 1600); return; }
+        getBuffer(id, function (buf) {
+          if (gen !== playGen) return;
+          if (!buf) {
+            /* Respatller amb <audio>, i si tampoc, la veu del sistema. */
+            try {
+              if (!fallbackAudio) fallbackAudio = new Audio();
+              fallbackAudio.onended = function () { if (onEnd && gen === playGen) onEnd(); };
+              fallbackAudio.src = clipPath(id);
+              var p = fallbackAudio.play();
+              if (p && p.catch) p.catch(function () {
+                if (gen !== playGen) return;
+                speakFallback(SAY[id] || "");
+                if (onEnd) seqTimer = setTimeout(function () { if (gen === playGen) onEnd(); }, 1600);
+              });
+            } catch (e) {
+              speakFallback(SAY[id] || "");
+              if (onEnd) seqTimer = setTimeout(function () { if (gen === playGen) onEnd(); }, 1600);
+            }
+            return;
+          }
+          try {
+            var src = ctx.createBufferSource(); src.buffer = buf;
+            var gain = ctx.createGain(); gain.gain.value = 1;
+            src.connect(gain); gain.connect(ctx.destination);
+            activeSources.push(src);
+            src.onended = function () {
+              var i = activeSources.indexOf(src);
+              if (i >= 0) activeSources.splice(i, 1);
+              if (onEnd && gen === playGen) onEnd();
+            };
+            src.start(0);
+          } catch (e) { if (onEnd && gen === playGen) onEnd(); }
+        });
+      }
+      /* Cadena de locucions, una darrere l'altra amb una pausa curta. */
+      function playSeq(ids, gen, onEnd) {
+        var list = [];
+        for (var i = 0; i < ids.length; i++) if (ids[i]) list.push(ids[i]);
+        if (!voiceOn || !list.length) { if (onEnd) onEnd(); return; }
+        var idx = 0;
+        function step() {
+          if (gen !== playGen) return;
+          if (idx >= list.length) { if (onEnd) onEnd(); return; }
+          var id = list[idx++];
+          playClip(id, gen, function () {
+            if (gen !== playGen) return;
+            if (idx < list.length) seqTimer = setTimeout(step, 140);
+            else if (onEnd) onEnd();
+          });
+        }
+        step();
+      }
+      /* Primer la veu i, en acabar, el so: en els animals el de
+         veritat, curt i net; en els joguets, el seu so de joguet. */
+      function playItemSound(item, gen, onEnd) {
+        if (!soundOn || gen !== playGen) { if (onEnd) onEnd(); return; }
+        if (item.real) {
+          var done = false;
+          playClip(item.real, gen, function () { if (!done) { done = true; if (onEnd) onEnd(); } });
+          /* Si la gravació fallara, el so sintetitzat la cobreix. */
+          seqTimer = setTimeout(function () {
+            if (gen === playGen && !buffers[item.real] && !done) { playSynth(item.sound); }
+          }, 900);
+        } else {
+          playSynth(item.sound);
+          if (onEnd) seqTimer = setTimeout(function () { if (gen === playGen) onEnd(); }, 950);
+        }
+      }
+      function primeAudio() {
+        ensureAudio();
+        var ids = CLIP_IDS.slice(), i = 0;
+        function batch() {
+          var n = 0;
+          while (i < ids.length && n < 8) { getBuffer(ids[i], function () {}); i++; n++; }
+          if (i < ids.length) setTimeout(batch, 130);
+        }
+        batch();
+      }
+      (function preloadRaw() {
+        for (var i = 0; i < CLIP_IDS.length; i++) { try { loadRaw(CLIP_IDS[i], function () {}); } catch (e) {} }
+      })();
+
+      /* ---------- sons sintetitzats ---------- */
+      function tone(type, f0, f1, start, dur, vol, filterFreq) {
+        var ctx = ensureAudio(); if (!ctx) return null;
+        var t = ctx.currentTime + start;
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f0, t);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        if (filterFreq) {
+          var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = filterFreq;
+          osc.connect(f); f.connect(gain);
+        } else { osc.connect(gain); }
+        gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + dur + 0.05);
+        return { osc: osc, gain: gain, t: t };
+      }
+      function noise(start, dur, vol, filterFreq, type) {
+        var ctx = ensureAudio(); if (!ctx) return;
+        var t = ctx.currentTime + start;
+        var len = Math.floor(ctx.sampleRate * dur);
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var data = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        var src = ctx.createBufferSource(); src.buffer = buf;
+        var f = ctx.createBiquadFilter(); f.type = type || "lowpass"; f.frequency.value = filterFreq;
+        var gain = ctx.createGain();
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(f); f.connect(gain); gain.connect(ctx.destination);
+        src.start(t);
+      }
+      function knock(start, freq, vol) { tone("sine", freq, freq * 0.45, start, 0.14, vol || 0.3); noise(start, 0.05, 0.1, 900, "bandpass"); }
+      function bell(start, freq) { tone("triangle", freq, freq, start, 0.55, 0.2); tone("sine", freq * 1.5, freq * 1.5, start, 0.3, 0.07); }
+      function sparkle(notes, step) { for (var i = 0; i < notes.length; i++) tone("triangle", notes[i], notes[i], i * step, 0.34, 0.2); }
+      function clap(start, vol) {
+        noise(start, 0.09, vol, 1500, "bandpass");
+        noise(start + 0.018, 0.07, vol * 0.7, 2100, "bandpass");
+        knock(start, 950, vol * 0.35);
+      }
+      function applause() {
+        if (!soundOn) return;
+        ensureAudio();
+        var i, t = 0;
+        for (i = 0; i < 16; i++) { clap(t + Math.random() * 0.05, 0.16 + Math.random() * 0.12); t += 0.07 + Math.random() * 0.09; }
+        sparkle([1047, 1319, 1568, 2093], 0.13);
+      }
+      function playSynth(name) {
+        if (!name || !soundOn) return;
+        ensureAudio();
+        if (name === "gosset") {
+          tone("sawtooth", 320, 130, 0, 0.16, 0.3, 900); noise(0, 0.12, 0.11, 1400, "bandpass");
+          tone("sawtooth", 340, 140, 0.24, 0.16, 0.3, 900); noise(0.24, 0.12, 0.11, 1400, "bandpass");
+        } else if (name === "gatet") {
+          var ctx = ensureAudio(); if (!ctx) return;
+          var t = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(620, t);
+          osc.frequency.exponentialRampToValueAtTime(980, t + 0.18);
+          osc.frequency.exponentialRampToValueAtTime(520, t + 0.5);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.27, t + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.52);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.56);
+          tone("triangle", 1240, 1040, 0.02, 0.4, 0.05);
+        } else if (name === "vaca") {
+          var v = tone("sawtooth", 165, 118, 0, 0.72, 0.28, 520);
+          if (v && audioCtx) { var lfo = audioCtx.createOscillator(), lg = audioCtx.createGain(); lfo.frequency.value = 11; lg.gain.value = 7; lfo.connect(lg); lg.connect(v.osc.frequency); lfo.start(v.t); lfo.stop(v.t + 0.75); }
+        } else if (name === "pato") {
+          tone("square", 420, 210, 0, 0.15, 0.18, 1600); noise(0, 0.13, 0.09, 1100, "bandpass");
+          tone("square", 440, 220, 0.23, 0.15, 0.18, 1600); noise(0.23, 0.13, 0.09, 1100, "bandpass");
+        } else if (name === "cerdet") {
+          tone("square", 260, 150, 0, 0.14, 0.2, 900); tone("square", 280, 160, 0.21, 0.14, 0.2, 900);
+          noise(0, 0.1, 0.06, 700, "bandpass"); noise(0.21, 0.1, 0.06, 700, "bandpass");
+        } else if (name === "borreguet") {
+          var s = tone("sawtooth", 392, 330, 0, 0.68, 0.18, 1100);
+          if (s && audioCtx) { var lfo2 = audioCtx.createOscillator(), lg2 = audioCtx.createGain(); lfo2.frequency.value = 24; lg2.gain.value = 26; lfo2.connect(lg2); lg2.connect(s.osc.frequency); lfo2.start(s.t); lfo2.stop(s.t + 0.72); }
+        } else if (name === "granota") {
+          for (var i = 0; i < 3; i++) tone("square", 150, 95, i * 0.19, 0.13, 0.24, 600);
+        } else if (name === "lleo") {
+          tone("sawtooth", 130, 82, 0, 0.7, 0.24, 420); noise(0, 0.7, 0.1, 380); tone("sawtooth", 185, 120, 0.05, 0.6, 0.1, 500);
+        } else if (name === "mono") {
+          tone("sine", 520, 880, 0, 0.14, 0.24); tone("sine", 560, 920, 0.2, 0.14, 0.24);
+          tone("square", 700, 1150, 0.42, 0.16, 0.12, 2200); tone("square", 760, 1250, 0.64, 0.18, 0.12, 2400);
+        } else if (name === "hipopotam") {
+          tone("sawtooth", 110, 72, 0, 0.5, 0.26, 380); noise(0.34, 0.34, 0.14, 1600, "bandpass"); noise(0.58, 0.26, 0.1, 2000, "bandpass");
+        } else if (name === "pinguino") {
+          tone("sine", 980, 1320, 0, 0.16, 0.22); tone("sine", 1100, 1480, 0.24, 0.2, 0.22); bell(0.5, 1760);
+        } else if (name === "elefant") {
+          var el = tone("sawtooth", 300, 660, 0, 0.72, 0.2, 1400);
+          if (el && audioCtx) { var lfo3 = audioCtx.createOscillator(), lg3 = audioCtx.createGain(); lfo3.frequency.value = 18; lg3.gain.value = 22; lfo3.connect(lg3); lg3.connect(el.osc.frequency); lfo3.start(el.t); lfo3.stop(el.t + 0.75); }
+        } else if (name === "burro") {
+          /* Hi-ha suau, només de respatller si la gravació fallara. */
+          tone("sawtooth", 660, 880, 0, 0.3, 0.16, 1800); tone("sawtooth", 520, 330, 0.36, 0.42, 0.16, 1400);
+        } else if (name === "jirafa") {
+          /* La jirafa no fa cap so inventat: campanetes de celebració. */
+          bell(0, 1319); bell(0.22, 1568); bell(0.44, 2093);
+        } else if (name === "cavall") {
+          knock(0, 250, 0.3); knock(0.14, 210, 0.26);
+          var wh = tone("sawtooth", 920, 540, 0.22, 0.78, 0.2, 1900);
+          tone("square", 1380, 810, 0.22, 0.7, 0.055, 2600);
+          if (wh && audioCtx) { var wlfo = audioCtx.createOscillator(), wlg = audioCtx.createGain(); wlfo.frequency.value = 26; wlg.gain.value = 95; wlfo.connect(wlg); wlg.connect(wh.osc.frequency); wlfo.start(wh.t); wlfo.stop(wh.t + 0.82); }
+          knock(1.02, 250, 0.32); knock(1.16, 210, 0.28);
+        } else if (name === "cadira") {
+          knock(0, 200, 0.32); knock(0.2, 180, 0.32); knock(0.4, 215, 0.34); bell(0.6, 988);
+        } else if (name === "sillo") {
+          tone("sine", 320, 95, 0, 0.2, 0.26); tone("sine", 95, 430, 0.2, 0.26, 0.22); sparkle([784, 988, 1175, 1568], 0.13);
+        } else if (name === "alpaca-paca") {
+          tone("sine", 392, 466, 0, 0.32, 0.2); tone("sine", 466, 392, 0.32, 0.38, 0.18); bell(0.14, 1319); bell(0.5, 1568);
+        } else if (name === "minnie") {
+          var tune = [1047, 1319, 1568, 1319, 1047, 1319, 1047];
+          for (var mn = 0; mn < tune.length; mn++) { tone("triangle", tune[mn], tune[mn], mn * 0.17, 0.3, 0.21); tone("sine", tune[mn] * 2, tune[mn] * 2, mn * 0.17, 0.16, 0.05); }
+        } else if (name === "peces") {
+          knock(0, 460, 0.24); knock(0.16, 580, 0.24); knock(0.32, 710, 0.25); knock(0.48, 860, 0.26);
+          tone("sine", 520, 1180, 0.66, 0.16, 0.2); bell(0.78, 1319);
+        } else if (name === "bicicleta") {
+          bell(0, 1568); bell(0.26, 1568); bell(0.52, 1760);
+        } else if (name === "moto") {
+          tone("sawtooth", 92, 185, 0, 0.52, 0.25, 520); noise(0, 0.48, 0.07, 520);
+          tone("sawtooth", 150, 78, 0.54, 0.42, 0.25, 500); noise(0.54, 0.4, 0.07, 500);
+          tone("square", 740, 740, 0.98, 0.13, 0.11, 2400); tone("square", 740, 740, 1.16, 0.16, 0.11, 2400);
+        } else if (name === "tambor") {
+          var rt = 0;
+          for (var r = 0; r < 17; r++) { knock(rt, r % 2 ? 185 : 165, 0.16 + r * 0.017); noise(rt, 0.045, 0.05 + r * 0.004, 2100, "bandpass"); rt += 0.105 - r * 0.0034; }
+          knock(rt + 0.05, 138, 0.5); noise(rt + 0.05, 0.16, 0.14, 1600, "bandpass");
+        } else if (name === "carrito") {
+          for (var g = 0; g < 10; g++) noise(g * 0.07, 0.04, 0.1, 2600, "highpass");
+          knock(0.15, 640, 0.16); knock(0.38, 760, 0.16); sparkle([523, 659, 784, 1047], 0.17);
+        } else if (name === "bebe") {
+          noise(0, 0.07, 0.16, 1800, "bandpass"); noise(0.28, 0.07, 0.16, 1800, "bandpass");
+          knock(0, 900, 0.12); knock(0.28, 900, 0.12);
+          tone("sine", 880, 1320, 0.48, 0.13, 0.2); tone("sine", 990, 1480, 0.65, 0.13, 0.2); tone("sine", 880, 1320, 0.82, 0.15, 0.2);
+          tone("sine", 520, 180, 1.04, 0.14, 0.24); tone("sine", 300, 920, 1.16, 0.1, 0.18); noise(1.04, 0.05, 0.08, 2400, "bandpass");
+        } else if (name === "cucu-open") {
+          tone("sine", 480, 960, 0, 0.16, 0.26); sparkle([1047, 1319], 0.12);
+        } else if (name === "cucu-close") {
+          tone("sine", 700, 320, 0, 0.18, 0.18);
+        } else if (name === "fanfare") {
+          tone("triangle", 659, 659, 0, 0.18, 0.18); tone("triangle", 880, 880, 0.12, 0.26, 0.18);
+        } else if (name === "back") {
+          tone("triangle", 880, 880, 0, 0.16, 0.16); tone("triangle", 659, 659, 0.11, 0.22, 0.16);
+        } else if (name === "sol") {
+          sparkle([523, 659, 784, 1047], 0.13);
+        } else if (name === "soft") {
+          tone("sine", 523, 659, 0, 0.18, 0.14); bell(0.12, 784);
+        }
+      }
+      var valencianVoice = null;
+      function pickVoice() {
+        if (!window.speechSynthesis) return;
+        var voices = window.speechSynthesis.getVoices(), fallback = null;
+        for (var i = 0; i < voices.length; i++) {
+          var lang = voices[i].lang ? voices[i].lang.toLowerCase() : "";
+          if (lang.indexOf("es") === 0) { valencianVoice = voices[i]; return; }
+          if (!fallback && lang.indexOf("ca") === 0) fallback = voices[i];
+        }
+        valencianVoice = fallback;
+      }
+      function speakFallback(text) {
+        if (!voiceOn || !text || !window.speechSynthesis) return;
+        try {
+          var synth = window.speechSynthesis;
+          var doSpeak = function () {
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = "es-ES"; u.rate = 0.92; u.pitch = 1.15; u.volume = 1;
+            if (!valencianVoice) pickVoice();
+            if (valencianVoice) u.voice = valencianVoice;
+            synth.speak(u);
+          };
+          if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(doSpeak, 60); }
+          else doSpeak();
+        } catch (e) {}
+      }
+
+      /* ---------- efectes visuals ---------- */
+      var SPARKS = ["⭐", "💛", "✨", "💗", "🎵"];
+      function burst(el, count) {
+        var n = count || 10;
+        for (var i = 0; i < n; i++) {
+          var s = document.createElement("span");
+          s.className = "spark";
+          s.textContent = SPARKS[i % SPARKS.length];
+          var ang = (i / n) * Math.PI * 2 + Math.random() * 0.5;
+          var dist = 100 + Math.random() * 80;
+          var dx = Math.round(Math.cos(ang) * dist);
+          var dy = Math.round(Math.sin(ang) * dist - 34);
+          var rot = Math.round(Math.random() * 160 - 80);
+          s.style.opacity = "1";
+          s.style.webkitTransform = "scale(.5)"; s.style.transform = "scale(.5)";
+          el.appendChild(s);
+          (function (node, x, y, r) {
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                node.style.opacity = "0";
+                node.style.webkitTransform = "translate(" + x + "px," + y + "px) scale(1.3) rotate(" + r + "deg)";
+                node.style.transform = "translate(" + x + "px," + y + "px) scale(1.3) rotate(" + r + "deg)";
+              });
+            });
+            setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 980);
+          })(s, dx, dy, rot);
+        }
+      }
+      function showBubble(bubble, text) {
+        if (!bubble) return;
+        if (text) bubble.textContent = text;
+        bubble.classList.add("show");
+        setTimeout(function () { bubble.classList.remove("show"); }, 2200);
+      }
+      function animateTile(tile, ms) {
+        tile.classList.remove("tapped"); void tile.offsetWidth; tile.classList.add("tapped");
+        setTimeout(function () { tile.classList.remove("tapped"); }, ms || 2100);
+      }
+      function discHTML(item, extraClass) {
+        return '<span class="disc ' + item.cls + (extraClass ? " " + extraClass : "") + '" style="' + item.style + '">' + item.svg + "</span>";
+      }
+
+      /* ---------- pantalles ---------- */
+      var gameTimers = [];
+      function later(fn, ms) { var t = setTimeout(fn, ms); gameTimers.push(t); return t; }
+      function clearTimers() { for (var i = 0; i < gameTimers.length; i++) clearTimeout(gameTimers[i]); gameTimers = []; }
+      function showScreen(name) {
+        currentScreen = name;
+        clearTimers();
+        var screens = ["menu", "cucu", "quees", "on"];
+        for (var i = 0; i < screens.length; i++) {
+          var el = $("screen-" + screens[i]);
+          if (screens[i] === name) el.classList.add("on"); else el.classList.remove("on");
+        }
+      }
+      function goHome() {
+        var gen = newGen();
+        quees.phase = "idle";
+        showScreen("menu");
+        playSynth("back");
+        playSeq(["triar"], gen);
+      }
+
+      /* ---------- Cucú ---------- */
+      var cucuBag = makeBag(itemIds());
+      var cucuCallBag = makeBag(rangeIds("veu-cucu-crida-", 8));
+      var cucuReactBag = makeBag(rangeIds("veu-cucu-reaccio-", 8));
+      var cucu = { item: null, open: false, busy: false };
+      function cucuPrepare() {
+        cucu.item = itemById(cucuBag.next());
+        cucu.open = false;
+        var tile = $("doorTile"), photo = $("doorPhoto");
+        tile.classList.remove("open"); tile.classList.remove("tapped");
+        photo.setAttribute("style", cucu.item.style);
+        photo.className = "door-photo " + (cucu.item.cls.indexOf("act-") >= 0 ? cucu.item.cls.replace("round ", "") : "");
+        photo.innerHTML = cucu.item.svg;
+        $("cucuName").textContent = "qui és?";
+        tile.setAttribute("aria-label", "Porta del Cucú: toca per a obrir");
+      }
+      function cucuCall(gen) {
+        playSeq([cucuCallBag.next()], gen);
+      }
+      function startCucu() {
+        var gen = newGen();
+        showScreen("cucu");
+        cucuBag.reset(); cucu.busy = false;
+        cucuPrepare();
+        playSynth("fanfare");
+        playSeq(["veu-menu-cucu"], gen, function () {
+          later(function () { if (currentScreen === "cucu") cucuCall(gen); }, 350);
+        });
+      }
+      function cucuTap() {
+        if (cucu.busy) return;
+        ensureAudio();
+        var tile = $("doorTile");
+        if (!cucu.open) {
+          cucu.open = true; cucu.busy = true;
+          var gen = newGen();
+          tile.classList.add("open");
+          playSynth("cucu-open");
+          animateTile(tile, 2300);
+          showBubble($("cucuBubble"), "Cucú!");
+          burst(tile, 12);
+          $("cucuName").textContent = cucu.item.name + "!";
+          tile.setAttribute("aria-label", cucu.item.name + "! Toca per a tancar la porta");
+          var react = cucuReactBag.next();
+          var phrase = Math.random() < 0.5 ? "veu-nom-" + cucu.item.id : "veu-frase-" + cucu.item.id;
+          later(function () {
+            playSeq([react, phrase], gen, function () {
+              playItemSound(cucu.item, gen, function () { cucu.busy = false; });
+            });
+          }, 420);
+          later(function () { cucu.busy = false; }, 5200);
+        } else {
+          cucu.busy = true;
+          var gen2 = newGen();
+          tile.classList.remove("open");
+          playSynth("cucu-close");
+          $("cucuName").textContent = "qui és?";
+          later(function () {
+            cucuPrepare();
+            cucu.busy = false;
+            if (currentScreen === "cucu") cucuCall(gen2);
+          }, 700);
+        }
+      }
+
+      /* ---------- Què és? ---------- */
+      var queesBag = makeBag(itemIds());
+      var queesQBag = makeBag(rangeIds("veu-quees-q-", 8));
+      var praiseBag = makeBag(rangeIds("veu-elogi-", 8));
+      var quees = { item: null, phase: "idle", lastPhrase: "" };
+      function queesShow(item) {
+        var disc = $("queesDisc");
+        disc.className = "disc quees-disc " + item.cls;
+        disc.setAttribute("style", item.style);
+        disc.innerHTML = item.svg;
+        $("queesName").textContent = "què és?";
+        $("queesBubble").textContent = "?";
+        var tile = $("queesTile");
+        tile.classList.remove("pop"); void tile.offsetWidth; tile.classList.add("pop");
+        tile.setAttribute("aria-label", "Què és? Toca el dibuix");
+      }
+      function queesAsk() {
+        if (currentScreen !== "quees") return;
+        quees.item = itemById(queesBag.next());
+        quees.phase = "question";
+        queesShow(quees.item);
+        $("queesHint").textContent = "Escolta… què és? 🤔";
+        var gen = newGen();
+        var q = queesQBag.next();
+        later(function () {
+          playSeq([q], gen, function () {
+            /* La pausa de veritat: silenci perquè Carmen ho intente. */
+            $("queesHint").textContent = "Digues-ho tu… 🗣️";
+            later(function () { if (quees.phase === "question") queesReveal(); }, 3400);
+          });
+        }, 450);
+        later(function () { if (quees.phase === "question" && gen === playGen) queesReveal(); }, 9000);
+      }
+      function queesReveal() {
+        if (!quees.item || currentScreen !== "quees") return;
+        quees.phase = "reveal";
+        var gen = newGen();
+        var item = quees.item, tile = $("queesTile");
+        $("queesName").textContent = item.name + "!";
+        $("queesHint").textContent = "Molt bé! ⭐";
+        tile.setAttribute("aria-label", item.name + "! Toca per a repetir");
+        showBubble($("queesBubble"), item.bubble);
+        animateTile(tile, 2400);
+        burst(tile, 10);
+        var phrase = Math.random() < 0.5 ? "veu-nom-" + item.id : "veu-frase-" + item.id;
+        if (phrase === quees.lastPhrase) phrase = phrase.indexOf("nom") >= 0 ? "veu-frase-" + item.id : "veu-nom-" + item.id;
+        quees.lastPhrase = phrase;
+        playSeq([phrase], gen, function () {
+          playItemSound(item, gen, function () {
+            playSeq([praiseBag.next()], gen, function () {
+              later(function () { if (quees.phase === "reveal" && currentScreen === "quees") queesAsk(); }, 1500);
+            });
+          });
+        });
+        later(function () { if (quees.phase === "reveal" && gen === playGen && currentScreen === "quees") queesAsk(); }, 11000);
+      }
+      function startQuees() {
+        var gen = newGen();
+        showScreen("quees");
+        queesBag.reset();
+        quees.phase = "intro";
+        quees.item = itemById("bebe");
+        queesShow(quees.item);
+        $("queesHint").textContent = "Què és? A parlar! 🗣️";
+        playSynth("fanfare");
+        playSeq(["veu-menu-quees"], gen, function () {
+          later(function () { if (currentScreen === "quees") queesAsk(); }, 400);
+        });
+        later(function () { if (quees.phase === "intro" && currentScreen === "quees") queesAsk(); }, 5000);
+      }
+      function queesTap() {
+        ensureAudio();
+        if (quees.phase === "question" || quees.phase === "intro") { clearTimers(); queesReveal(); }
+        else if (quees.phase === "reveal") { clearTimers(); queesReveal(); }
+      }
+
+      /* ---------- On està? ---------- */
+      var onBag = makeBag(itemIds());
+      var onGoodBag = makeBag(rangeIds("veu-on-be-", 6));
+      var onWrongBag = makeBag(rangeIds("veu-on-quasi-", 6));
+      var on = { target: null, tries: 0, locked: false, askedWithBusca: false };
+      function onAskClip() {
+        return (on.askedWithBusca ? "veu-busca-" : "veu-on-") + on.target.id;
+      }
+      function onRound() {
+        if (currentScreen !== "on") return;
+        on.target = itemById(onBag.next());
+        on.tries = 0; on.locked = false;
+        on.askedWithBusca = Math.random() < 0.4;
+        var others = [];
+        for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id !== on.target.id) others.push(ITEMS[i]);
+        shuffle(others);
+        var options = shuffle([on.target, others[0], others[1], others[2]]);
+        $("onPrompt").textContent = "On està " + on.target.name + "?";
+        var grid = $("onGrid");
+        grid.innerHTML = "";
+        for (var k = 0; k < options.length; k++) {
+          (function (item) {
+            var btn = document.createElement("button");
+            btn.className = "tile pop";
+            btn.setAttribute("aria-label", item.name);
+            btn.innerHTML = '<span class="bubble" aria-hidden="true"></span>' +
+              discHTML(item, "on-disc") +
+              '<span class="name">' + item.name + "</span>";
+            btn.onclick = function () { onTap(item, btn); };
+            grid.appendChild(btn);
+          })(options[k]);
+        }
+        var gen = newGen();
+        later(function () { playSeq([onAskClip()], gen); }, 420);
+      }
+      function onTap(item, btn) {
+        if (on.locked || currentScreen !== "on") return;
+        ensureAudio();
+        if (item.id === on.target.id) {
+          on.locked = true;
+          var gen = newGen();
+          btn.classList.remove("hint-glow");
+          btn.classList.add("celebrate");
+          animateTile(btn, 2600);
+          showBubble(btn.querySelector(".bubble"), item.bubble);
+          burst(btn, 16);
+          applause();
+          $("onPrompt").textContent = "Sí! " + item.name + "! 🎉";
+          later(function () {
+            playSeq([onGoodBag.next(), "veu-nom-" + item.id], gen, function () {
+              playItemSound(item, gen, function () {
+                later(function () { if (currentScreen === "on") onRound(); }, 1100);
+              });
+            });
+          }, 650);
+          later(function () { if (currentScreen === "on" && on.locked) onRound(); }, 9000);
+        } else {
+          on.tries++;
+          var gen2 = newGen();
+          btn.classList.remove("soft"); void btn.offsetWidth; btn.classList.add("soft");
+          btn.classList.add("dim");
+          playSynth("soft");
+          showBubble(btn.querySelector(".bubble"), item.name);
+          if (on.tries >= 2) {
+            var tiles = $("onGrid").childNodes;
+            for (var i = 0; i < tiles.length; i++) {
+              if (tiles[i].getAttribute("aria-label") === on.target.name) tiles[i].classList.add("hint-glow");
+            }
+          }
+          on.askedWithBusca = !on.askedWithBusca;
+          later(function () {
+            playSeq([onWrongBag.next(), onAskClip()], gen2);
+          }, 380);
+        }
+      }
+      function startOn() {
+        var gen = newGen();
+        showScreen("on");
+        onBag.reset();
+        playSynth("fanfare");
+        playSeq(["veu-menu-on"], gen, function () {
+          later(function () { if (currentScreen === "on") onRound(); }, 350);
+        });
+        later(function () { if (currentScreen === "on" && !on.target) onRound(); }, 5000);
+      }
+
+      /* ---------- arrencada i controls ---------- */
+      function fillMenuVisual(id, itemId) {
+        var el = $(id), item = itemById(itemId);
+        el.setAttribute("style", item.style);
+        el.innerHTML = item.svg + el.innerHTML;
+      }
+      fillMenuVisual("menuQueesVisual", "bebe");
+      fillMenuVisual("menuOnVisual", "gosset");
+
+      $("startBtn").onclick = function () {
+        ensureAudio();
+        primeAudio();
+        $("startGate").classList.add("hide");
+        var gen = newGen();
+        playSynth("sol");
+        playSeq(["veu-hola"], gen);
+      };
+      $("menuCucu").onclick = function () { ensureAudio(); startCucu(); };
+      $("menuQuees").onclick = function () { ensureAudio(); startQuees(); };
+      $("menuOn").onclick = function () { ensureAudio(); startOn(); };
+      var homeBtns = document.querySelectorAll("[data-home]");
+      for (var h = 0; h < homeBtns.length; h++) homeBtns[h].onclick = function () { ensureAudio(); goHome(); };
+      $("doorTile").onclick = cucuTap;
+      $("cucuAgain").onclick = function () {
+        ensureAudio();
+        var gen = newGen();
+        if (cucu.open && cucu.item) {
+          playSeq(["veu-nom-" + cucu.item.id], gen, function () { playItemSound(cucu.item, gen); });
+        } else { cucuCall(gen); }
+      };
+      $("queesTile").onclick = queesTap;
+      $("queesNext").onclick = function () {
+        ensureAudio();
+        clearTimers();
+        queesAsk();
+      };
+      $("queesAgain").onclick = function () {
+        ensureAudio();
+        if (quees.phase === "reveal") { clearTimers(); queesReveal(); }
+        else if (quees.item) {
+          var gen = newGen();
+          playSeq([queesQBag.next()], gen);
+        }
+      };
+      $("onAgain").onclick = function () {
+        ensureAudio();
+        if (!on.target) return;
+        var gen = newGen();
+        playSeq([onAskClip()], gen);
+      };
+      $("infoBtn").onclick = function () { $("infoOverlay").classList.add("on"); };
+      $("infoClose").onclick = function () { $("infoOverlay").classList.remove("on"); };
+      $("voiceToggle").onclick = function () {
+        voiceOn = !voiceOn;
+        this.className = voiceOn ? "on" : "";
+        if (!voiceOn) newGen();
+      };
+      $("soundToggle").onclick = function () {
+        soundOn = !soundOn;
+        this.className = soundOn ? "on" : "";
+        if (!soundOn) newGen();
+      };
+      document.addEventListener("touchmove", function (e) {
+        if (!$("infoOverlay").classList.contains("on")) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+    </script>
+  </body>
+</html>
