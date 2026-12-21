@@ -1,0 +1,14 @@
+{
+  "name": "Jocs de Carmen",
+  "short_name": "Jocs Carmen",
+  "lang": "ca-ES-valencia",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#8fd8f7",
+  "theme_color": "#8fd8f7",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
