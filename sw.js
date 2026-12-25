@@ -5,7 +5,7 @@
    fallback a caché, para no quedarse con versiones viejas.
    IMPORTANTE: subir el número de versión de CACHE en cada
    publicación nueva (v1, v2, ...) para borrar cachés anteriores. */
-var CACHE = "jocs-carmen-v3";
+var CACHE = "jocs-carmen-v4";
 var PAGE_URLS = ["./", "./index.html"];
 
 self.addEventListener("install", function (event) {
